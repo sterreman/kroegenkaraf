@@ -36,9 +36,10 @@
 
 .luister{margin:18px 0 22px;padding:14px 18px;background:var(--papier2);border-left:3px solid var(--roest)}
 .luistertitel{margin:0 0 10px;font-size:16px;color:var(--inkt2)}
-.luisterknop{font-family:var(--kop);font-weight:700;font-size:14px;letter-spacing:.04em;cursor:pointer;
+.luisterknop{display:inline-block;text-decoration:none;font-family:var(--kop);font-weight:700;font-size:14px;letter-spacing:.04em;cursor:pointer;
  padding:9px 14px;border:0;border-radius:2px;background:var(--roest);color:#fff}
 .luisterknop:hover,.luisterknop:focus-visible{filter:brightness(1.1)}
+.leeskolom a.luisterknop,.leeskolom a.luisterknop:visited{color:#fff;text-decoration:none}
 .luisteruitleg{margin:8px 0 0;font-size:13px;line-height:1.4;color:var(--inkt3)}
 .luisterspeler{display:block;border:0;border-radius:12px;min-height:152px}
 
