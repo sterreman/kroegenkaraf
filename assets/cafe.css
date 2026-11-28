@@ -206,6 +206,10 @@ figure.kopfoto::after,.carrousel .dia::after{content:"";position:absolute;inset:
 .deelpaneel{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;
  padding:10px 0;border-top:1px dashed var(--lijn-m);border-bottom:1px dashed var(--lijn-m)}
 .deelpaneel[hidden]{display:none}
+.deelkeuze{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex-basis:100%;
+ padding-bottom:8px;margin-bottom:2px;border-bottom:1px dashed var(--lijn-m)}
+.deelvraag{font-family:var(--kop);font-stretch:90%;font-size:14px;color:var(--creme2);margin-right:4px}
+.deelpaneel .keuze[aria-pressed="true"]{border-color:var(--roest-licht);color:var(--roest-licht)}
 .deelpaneel a,.deelpaneel button{font-family:var(--kop);font-stretch:90%;font-size:14px;
  font-weight:600;padding:6px 11px;border:1px solid var(--lijn-m);background:var(--marine2);
  color:var(--creme);text-decoration:none;cursor:pointer}

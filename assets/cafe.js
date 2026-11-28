@@ -5,32 +5,57 @@
   const url = canon ? canon.href : location.href;
 
   /* ---- delen ---------------------------------------------------------------
-     Op de gsm opent de eigen deelknop van het toestel, met WhatsApp, Messenger
-     en alles wat erop staat. Op een computer is die knop er vaak niet of hij is
-     onhandig, dan klapt een rij met WhatsApp, Facebook, e-mail en kopiëren open. */
+     Bij een open zaak kies je eerst wat je wil sturen: "ik zit hier, kom af",
+     "gaan we binnenkort eens" of gewoon een tip. Op de gsm opent die keuze meteen
+     de eigen deelknop van het toestel, met WhatsApp, Messenger en alles wat erop
+     staat. Op een computer zet de keuze de tekst klaar in WhatsApp, e-mail en
+     kopiëren. Bij een gesloten zaak is er geen keuze en opent "Delen" op de gsm
+     meteen het deelmenu, zoals voordien. */
   const knop = document.getElementById('deel');
   const paneel = document.getElementById('deelpaneel');
   const melding = document.getElementById('gekopieerd');
   if (knop && paneel) {
-    knop.addEventListener('click', async () => {
-      const aanraak = matchMedia('(pointer: coarse)').matches;
-      if (navigator.share && aanraak) {
-        try {
-          await navigator.share({title: document.title, text: knop.dataset.tekst, url});
-          return;
-        } catch (err) {
-          if (err && err.name === 'AbortError') return;
-        }
+    const keuzes = [...paneel.querySelectorAll('.keuze')];
+    const wa = document.getElementById('deelwa');
+    const mail = document.getElementById('deelmail');
+    const kopieer = document.getElementById('kopieer');
+    const tip = knop.dataset.tekst;
+    let tekst = tip;
+    const aanraak = () => matchMedia('(pointer: coarse)').matches;
+
+    async function deel(t) {
+      if (!(navigator.share && aanraak())) return false;
+      try {
+        await navigator.share({title: document.title, text: t, url});
+      } catch (err) {
+        if (!(err && err.name === 'AbortError')) return false;   /* mislukt: toon het paneel */
       }
+      return true;
+    }
+
+    function kies(k) {
+      keuzes.forEach(x => x.setAttribute('aria-pressed', x === k ? 'true' : 'false'));
+      tekst = k.dataset.tekst;
+      if (wa) wa.href = 'https://wa.me/?text=' + encodeURIComponent(tekst + ' ' + url);
+      if (mail) mail.href = 'mailto:?subject=' + encodeURIComponent(k.dataset.onderwerp)
+        + '&body=' + encodeURIComponent(tekst + '\n' + url);
+      kopieer.textContent = tekst === tip ? 'Link kopiëren' : 'Bericht kopiëren';
+    }
+
+    keuzes.forEach(k => k.addEventListener('click', () => { kies(k); deel(k.dataset.tekst); }));
+
+    knop.addEventListener('click', async () => {
+      if (!keuzes.length && await deel(tip)) return;
       paneel.hidden = !paneel.hidden;
       knop.setAttribute('aria-expanded', paneel.hidden ? 'false' : 'true');
     });
-    document.getElementById('kopieer').addEventListener('click', async () => {
+    kopieer.addEventListener('click', async () => {
+      const wat = tekst === tip ? url : tekst + ' ' + url;
       try {
-        await navigator.clipboard.writeText(url);
-        melding.textContent = 'Link gekopieerd';
+        await navigator.clipboard.writeText(wat);
+        melding.textContent = tekst === tip ? 'Link gekopieerd' : 'Bericht gekopieerd';
       } catch (err) {
-        window.prompt('Kopieer deze link:', url);
+        window.prompt('Kopieer dit:', wat);
       }
       setTimeout(() => { melding.textContent = ''; }, 3000);
     });
