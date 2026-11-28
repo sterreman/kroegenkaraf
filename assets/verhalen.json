@@ -640,6 +640,74 @@
           }
         }
       }
+    },
+    {
+      "url": "/cafes-met-een-refrein",
+      "titel": "Cafés met een refrein",
+      "cafes": {
+        "KK04048": {
+          "anker": "wetteren",
+          "label": "Halte 1: de kroeg van Jan en Julie bij Wim De Craene"
+        },
+        "KK04049": {
+          "anker": "wetteren",
+          "label": "Halte 1: het liedjescafé op de hoes van Wim De Craene",
+          "beeld": {
+            "bestand": "/assets/verhalen/refrein/kneut-524.webp",
+            "bron": "Foto: Marc Goeteyn"
+          }
+        },
+        "KK00281": {
+          "anker": "gierle",
+          "label": "Halte 2: het café van Julie uit Mijn dorp in de Kempen",
+          "beeld": {
+            "bestand": "/assets/verhalen/refrein/neefs-720.webp",
+            "bron": "Foto: Gemeente Lille"
+          }
+        },
+        "KK04035": {
+          "anker": "hansbeke",
+          "label": "Halte 3: de Reisduif van Johan Verminnen",
+          "beeld": {
+            "bestand": "/assets/verhalen/refrein/reisduif-720.webp",
+            "bron": "Foto: Spotter2, CC BY-SA 3.0",
+            "links": [
+              {
+                "tekst": "Spotter2",
+                "url": "https://commons.wikimedia.org/wiki/File:Caf%C3%A9_De_Reisduif_-_Hansbeke_-_Belgi%C3%AB.jpg"
+              },
+              {
+                "tekst": "CC BY-SA 3.0",
+                "url": "https://creativecommons.org/licenses/by-sa/3.0/deed.nl"
+              }
+            ]
+          }
+        },
+        "KK04047": {
+          "anker": "gent",
+          "label": "Halte 4: Eddy's jukebox uit De Fanfare van Honger en Dorst",
+          "beeld": {
+            "bestand": "/assets/verhalen/refrein/keetje-720.webp",
+            "bron": "Foto: Dirk Pille"
+          }
+        },
+        "KK00165": {
+          "anker": "boechout",
+          "label": "Halte 5: de Cali uit O California van Bart Peeters",
+          "beeld": {
+            "bestand": "/assets/verhalen/refrein/kalifornia-720.webp",
+            "bron": "Foto: © Patrick Van Dyck"
+          }
+        },
+        "KK04046": {
+          "anker": "boechout",
+          "label": "Halte 5: het tweede café uit O California",
+          "beeld": {
+            "bestand": "/assets/verhalen/refrein/hollywood-720.webp",
+            "bron": "Foto: © Patrick Van Dyck"
+          }
+        }
+      }
     }
   ]
 }
