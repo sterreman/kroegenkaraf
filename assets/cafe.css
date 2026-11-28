@@ -33,8 +33,8 @@ a{color:inherit}
 .naarinhoud:focus{top:8px}
 
 /* ---- navigatie: een smalle balk, de zaak komt meteen in beeld ---- */
-.balk{background:var(--marine);color:var(--creme);border-bottom:1px solid var(--lijn-m)}
-.balk .wrap{display:flex;align-items:center;gap:6px 18px;padding-top:8px;padding-bottom:6px}
+.balk{background:var(--marine);color:var(--creme)}
+.balk .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding-top:8px;padding-bottom:6px}
 .merk{display:block;line-height:0}
 .merk img{display:block;height:50px;width:auto}
 .balk .merk img{height:64px}
@@ -45,6 +45,9 @@ a{color:inherit}
  font-family:var(--kop);font-stretch:85%;font-weight:700;font-size:16px;border-bottom:3px solid transparent}
 .hoofdnav a:hover{color:#fff;border-bottom-color:var(--creme)}
 .hoofdnav a[aria-current="page"]{border-bottom-color:var(--roest-licht)}
+/* op de gsm zoals de startpagina: logo en merkzin op een rij, menu eronder op een lijn */
+@media(max-width:760px){.balk .merk img{height:48px}.balk .wrap{gap:0 12px}.balk .merkzin{font-size:12px;letter-spacing:.08em}.hoofdnav{margin-left:-6px;width:calc(100% + 12px);justify-content:space-between}}
+@media(max-width:599px){.hoofdnav{gap:0}.hoofdnav a{padding:0 5px;font-size:15px}}
 /* ---- de kop ---- */
 .kop{background:var(--marine);color:var(--creme);padding:10px 0 0}
 .kruimel{font-family:var(--kop);font-stretch:90%;font-size:13px;color:var(--creme2)}
@@ -285,11 +288,8 @@ h2::before{content:"";width:34px;height:5px;background:var(--roest)}
   .kopfoto{margin:0 calc(-1 * var(--sp))}
   .kopfoto img{min-height:0;aspect-ratio:3/2}
 }
-@media(max-width:900px){.merkzin{display:none}}
 @media(max-width:560px){
   body{font-size:16.5px}
-  .balk .merk img{height:48px}
-  .hoofdnav a{padding:0 7px;font-size:15.5px}
   .kop{padding-top:12px}
   .praktisch{max-width:none}
   .route{padding:14px 18px}

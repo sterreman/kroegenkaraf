@@ -62,8 +62,8 @@ button{font:inherit;color:inherit}
  stroke-linecap:round;stroke-linejoin:round}
 
 /* ---- de balk bovenaan: logo, merkzin en hoofdmenu, op elke pagina dezelfde (ook cafe.css) ---- */
-.balk{background:var(--marine);color:var(--creme);border-bottom:1px solid var(--lijn-m)}
-.balk .wrap{display:flex;align-items:center;gap:6px 18px;padding-top:8px;padding-bottom:6px}
+.balk{background:var(--marine);color:var(--creme)}
+.balk .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding-top:8px;padding-bottom:6px}
 .balk .merk{display:block;line-height:0}
 .balk .merk img{display:block;height:64px;width:auto}
 .balk :focus-visible{outline-color:var(--creme)}
@@ -74,8 +74,8 @@ button{font:inherit;color:inherit}
  font-family:var(--kop);font-stretch:85%;font-weight:700;font-size:16px;border-bottom:3px solid transparent}
 .hoofdnav a:hover{color:#fff;border-bottom-color:var(--creme)}
 .hoofdnav a[aria-current="page"]{border-bottom-color:var(--roest-licht)}
-@media(max-width:900px){.balk .merkzin{display:none}}
-@media(max-width:760px){.balk .merk img{height:48px}.hoofdnav a{padding:0 7px;font-size:15.5px}}
+@media(max-width:760px){.balk .merk img{height:48px}.balk .wrap{gap:0 12px}.balk .merkzin{font-size:12px;letter-spacing:.08em}.hoofdnav{margin-left:-6px;width:calc(100% + 12px);justify-content:space-between}}
+@media(max-width:599px){.hoofdnav{gap:0}.hoofdnav a{padding:0 5px;font-size:15px}}
 /* ---- de filterbalk: kleeft bovenaan bij het scrollen ---- */
 .filterbalk{position:sticky;top:0;z-index:40;background:var(--papier);
  border-bottom:1px solid var(--lijn)}
