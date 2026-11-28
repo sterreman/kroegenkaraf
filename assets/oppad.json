@@ -252,6 +252,25 @@
         "hoog": 450,
         "alt": "De ruïne van de oude abdijkerk van Orval met het roosvenster, tegen een avondlucht"
       }
+    },
+    {
+      "id": "cafes-met-een-refrein",
+      "thema": "muziek",
+      "datum": "2026-11-28",
+      "url": "/cafes-met-een-refrein",
+      "rubriek": "Caféverhalen",
+      "titel": "Cafés met een refrein",
+      "omschrijving": "Van de kroeg van Jan en Julie bij Wim De Craene tot de Cali van Bart Peeters: vijf cafés die een eigen liedje kregen.",
+      "feiten": ["5 haltes", "Met kaart", "Van Wetteren tot Boechout"],
+      "beeld": {
+        "bestanden": [
+          {"w": 800, "avif": "/assets/verhalen/refrein/held-800.avif", "webp": "/assets/verhalen/refrein/held-800.webp"},
+          {"w": 953, "avif": "/assets/verhalen/refrein/held-953.avif", "webp": "/assets/verhalen/refrein/held-953.webp"}
+        ],
+        "breed": 800,
+        "hoog": 450,
+        "alt": "Café In den Eik in Gierle, een wit dorpscafé met donkere ramen naast de kerk"
+      }
     }
   ]
 }
