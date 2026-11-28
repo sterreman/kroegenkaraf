@@ -1051,6 +1051,8 @@ def pagina(d, buren):
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/assets/site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Kroeg &amp; Karaf">
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
 {leaflet}<link rel="stylesheet" href="/assets/cafe.css?v={VERSIE}">
 {json_ld(d, url, beeld)}{kruimel_data}</head>
@@ -1322,6 +1324,8 @@ def gemeente_pagina(g):
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/assets/site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Kroeg &amp; Karaf">
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
 <link rel="stylesheet" href="/assets/cafe.css?v={VERSIE}">
 <link rel="stylesheet" href="/assets/gemeente.css?v={VERSIE}">
@@ -1414,6 +1418,8 @@ def gemeenten_overzicht(gemeenten):
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/assets/site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Kroeg &amp; Karaf">
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
 <link rel="stylesheet" href="/assets/cafe.css?v={VERSIE}">
 <link rel="stylesheet" href="/assets/gemeente.css?v={VERSIE}">
@@ -1567,6 +1573,8 @@ def provincie_pagina(pv, provincies):
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/assets/site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Kroeg &amp; Karaf">
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
 <link rel="stylesheet" href="/assets/cafe.css?v={VERSIE}">
 <link rel="stylesheet" href="/assets/gemeente.css?v={VERSIE}">
