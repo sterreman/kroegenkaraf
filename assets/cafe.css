@@ -206,15 +206,26 @@ figure.kopfoto::after,.carrousel .dia::after{content:"";position:absolute;inset:
 .deelpaneel{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;
  padding:10px 0;border-top:1px dashed var(--lijn-m);border-bottom:1px dashed var(--lijn-m)}
 .deelpaneel[hidden]{display:none}
-.deelkeuze{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex-basis:100%;
- padding-bottom:8px;margin-bottom:2px;border-bottom:1px dashed var(--lijn-m)}
-.deelvraag{font-family:var(--kop);font-stretch:90%;font-size:14px;color:var(--creme2);margin-right:4px}
-.deelpaneel .keuze[aria-pressed="true"]{border-color:var(--roest-licht);color:var(--roest-licht)}
 .deelpaneel a,.deelpaneel button{font-family:var(--kop);font-stretch:90%;font-size:14px;
  font-weight:600;padding:6px 11px;border:1px solid var(--lijn-m);background:var(--marine2);
  color:var(--creme);text-decoration:none;cursor:pointer}
 .deelpaneel a:hover,.deelpaneel button:hover{border-color:var(--roest-licht);color:var(--roest-licht)}
 .gekopieerd{font-family:var(--kop);font-size:14px;color:var(--creme)}
+
+/* het deelpaneel van een zaak: eerst wat je stuurt, dan langs waar */
+.praktisch .deelpaneel{display:grid;gap:8px;padding:14px 0 12px;border-bottom:0}
+.praktisch .deelpaneel[hidden]{display:none}
+.praktisch .deelpaneel .etiket{margin:4px 0 0}
+.praktisch .deelpaneel .etiket:first-child{margin-top:0}
+.segment{display:grid;grid-template-columns:repeat(3,1fr)}
+.kanalen{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.praktisch .deelpaneel a,.praktisch .deelpaneel button{display:flex;align-items:center;justify-content:center;
+ min-height:44px;padding:0 6px;line-height:1.2;text-align:center}
+.praktisch .deelpaneel a:hover,.praktisch .deelpaneel button:hover{border-color:var(--lijn-m)}
+.segment .keuze+.keuze{border-left:0}
+.segment .keuze[aria-pressed="true"]{background:var(--roest);border-color:var(--roest);color:#fff}
+.praktisch .deelpaneel a:focus-visible,.praktisch .deelpaneel button:focus-visible{outline:2px solid var(--roest-licht);outline-offset:2px}
+.praktisch .gekopieerd:empty{display:none}
 .controle{margin:6px 0 0;font-size:14.5px;line-height:1.45;color:var(--creme2);max-width:46ch}
 
 /* ---- de romp: links de rest van een lange tekst en de ligging, rechts de buurt ---- */

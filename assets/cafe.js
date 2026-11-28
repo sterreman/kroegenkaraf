@@ -39,7 +39,6 @@
       if (wa) wa.href = 'https://wa.me/?text=' + encodeURIComponent(tekst + ' ' + url);
       if (mail) mail.href = 'mailto:?subject=' + encodeURIComponent(k.dataset.onderwerp)
         + '&body=' + encodeURIComponent(tekst + '\n' + url);
-      kopieer.textContent = tekst === tip ? 'Link kopiëren' : 'Bericht kopiëren';
     }
 
     keuzes.forEach(k => k.addEventListener('click', () => { kies(k); deel(k.dataset.tekst); }));

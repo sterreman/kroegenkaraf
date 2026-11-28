@@ -867,9 +867,9 @@ def pagina(d, buren):
     # Wie deelt, kiest eerst wat hij wil zeggen. Bij een gesloten zaak heeft
     # "ik zit hier" of "gaan we eens" geen zin, daar blijft alleen de tip.
     deelkeuzes = [] if dicht else [
-        ('Ik zit hier, kom af', f'Ik zit in {d["n"]} in {waar}. Kom af?', 'Kom af?'),
-        ('Binnenkort?', f'Gaan we binnenkort eens iets drinken in {d["n"]} in {waar}?', 'Iets drinken?'),
-        ('Gewoon een tip', deeltekst, d['n']),
+        ('Ik zit hier', f'Ik zit in {d["n"]} in {waar}. Kom af?', 'Kom af?'),
+        ('Binnenkort', f'Gaan we binnenkort eens iets drinken in {d["n"]} in {waar}?', 'Iets drinken?'),
+        ('Tip', deeltekst, d['n']),
     ]
     q = urllib.parse.quote
 
@@ -945,18 +945,18 @@ def pagina(d, buren):
                          f'{MERK[sl]}{naam}</a></li>')
     keuzerij = ''
     if deelkeuzes:
-        keuzerij = ('<div class="deelkeuze" role="group" aria-label="Wat wil je sturen?">'
-                    '<span class="deelvraag">Wat wil je sturen?</span>'
+        keuzerij = ('<span class="etiket" id="deelvraag">Wat wil je sturen?</span>'
+                    '<div class="segment" role="group" aria-labelledby="deelvraag">'
                     + ''.join(f'<button type="button" class="keuze" aria-pressed="{"true" if i == len(deelkeuzes) - 1 else "false"}" '
                               f'data-tekst="{e(tekst)}" data-onderwerp="{e(onderwerp)}">{e(label)}</button>'
                               for i, (label, tekst, onderwerp) in enumerate(deelkeuzes))
-                    + '</div>')
+                    + '</div><span class="etiket">Versturen via</span>')
     deelpaneel = (
-        f'<div class="deelpaneel{" metkeuze" if keuzerij else ""}" id="deelpaneel" hidden>{keuzerij}'
+        f'<div class="deelpaneel" id="deelpaneel" hidden>{keuzerij}<div class="kanalen">'
         f'<a id="deelwa" href="https://wa.me/?text={q(deeltekst + " " + url)}" target="_blank" rel="noopener">WhatsApp</a>'
         f'<a href="https://www.facebook.com/sharer/sharer.php?u={q(url)}" target="_blank" rel="noopener">Facebook</a>'
         f'<a id="deelmail" href="mailto:?subject={q(d["n"])}&amp;body={q(deeltekst + chr(10) + url)}">E-mail</a>'
-        '<button type="button" id="kopieer">Link kopiëren</button>'
+        '<button type="button" id="kopieer">Kopieer</button></div>'
         '<span class="gekopieerd" id="gekopieerd" role="status"></span>'
         '</div>')
     adresblok = (f'<p class="adres"><span class="etiket">Adres</span>{e(adres)}</p>' if d.get('a')
