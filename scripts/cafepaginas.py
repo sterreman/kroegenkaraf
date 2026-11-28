@@ -529,7 +529,7 @@ ICOON_DEEL = ('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5
               '<circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/>'
               '<path d="m8.3 13.3 7.4 4.4M15.7 6.3l-7.4 4.4"/></svg>')
 
-VERSIE = 'tip-20261114'
+VERSIE = 'deel-20261128'
 
 ICOON_WEB = ('<svg class="lijn" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/>'
              '<path d="M2.8 12h18.4M12 2.8c2.6 2.6 3.8 5.7 3.8 9.2s-1.2 6.6-3.8 9.2c-2.6-2.6-3.8-5.7-3.8-9.2'
@@ -862,7 +862,15 @@ def pagina(d, buren):
         + (f', {d["a"]}' if d.get('a') else '') + '. Adres, ligging en cafés in de buurt.')
     if dicht:
         omschrijving = kort(f'Gesloten{" sinds " + d["z"] if d.get("z") else ""}. ' + omschrijving)
-    deeltekst = f'{d["n"]} in {plaats(gem) or d.get("p", "")}, gevonden op Kroeg & Karaf'
+    waar = plaats(gem) or d.get("p", "")
+    deeltekst = f'{d["n"]} in {waar}, gevonden op Kroeg & Karaf'
+    # Wie deelt, kiest eerst wat hij wil zeggen. Bij een gesloten zaak heeft
+    # "ik zit hier" of "gaan we eens" geen zin, daar blijft alleen de tip.
+    deelkeuzes = [] if dicht else [
+        ('Ik zit hier', f'Ik zit in {d["n"]} in {waar}. Kom af?', 'Kom af?'),
+        ('Binnenkort', f'Gaan we binnenkort eens iets drinken in {d["n"]} in {waar}?', 'Iets drinken?'),
+        ('Tip', deeltekst, d['n']),
+    ]
     q = urllib.parse.quote
 
     kruimel = ['<a href="/lijst">Alle cafés</a>']
@@ -935,12 +943,20 @@ def pagina(d, buren):
         if d.get(sl):
             links.append(f'<li><a class="link" href="{e(d[sl])}" target="_blank" rel="noopener">'
                          f'{MERK[sl]}{naam}</a></li>')
+    keuzerij = ''
+    if deelkeuzes:
+        keuzerij = ('<span class="etiket" id="deelvraag">Wat wil je sturen?</span>'
+                    '<div class="segment" role="group" aria-labelledby="deelvraag">'
+                    + ''.join(f'<button type="button" class="keuze" aria-pressed="{"true" if i == len(deelkeuzes) - 1 else "false"}" '
+                              f'data-tekst="{e(tekst)}" data-onderwerp="{e(onderwerp)}">{e(label)}</button>'
+                              for i, (label, tekst, onderwerp) in enumerate(deelkeuzes))
+                    + '</div><span class="etiket">Versturen via</span>')
     deelpaneel = (
-        '<div class="deelpaneel" id="deelpaneel" hidden>'
-        f'<a href="https://wa.me/?text={q(deeltekst + " " + url)}" target="_blank" rel="noopener">WhatsApp</a>'
+        f'<div class="deelpaneel" id="deelpaneel" hidden>{keuzerij}<div class="kanalen">'
+        f'<a id="deelwa" href="https://wa.me/?text={q(deeltekst + " " + url)}" target="_blank" rel="noopener">WhatsApp</a>'
         f'<a href="https://www.facebook.com/sharer/sharer.php?u={q(url)}" target="_blank" rel="noopener">Facebook</a>'
-        f'<a href="mailto:?subject={q(d["n"])}&amp;body={q(deeltekst + chr(10) + url)}">E-mail</a>'
-        '<button type="button" id="kopieer">Link kopiëren</button>'
+        f'<a id="deelmail" href="mailto:?subject={q(d["n"])}&amp;body={q(deeltekst + chr(10) + url)}">E-mail</a>'
+        '<button type="button" id="kopieer">Kopieer</button></div>'
         '<span class="gekopieerd" id="gekopieerd" role="status"></span>'
         '</div>')
     adresblok = (f'<p class="adres"><span class="etiket">Adres</span>{e(adres)}</p>' if d.get('a')
