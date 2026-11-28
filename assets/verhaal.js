@@ -37,3 +37,28 @@
     });
   });
 })();
+
+/* Luisteren: de speler van Spotify laadt pas na een klik, zodat de pagina zelf
+   geen verbinding met Spotify maakt en er zonder klik geen cookies van Spotify
+   komen. Zonder javascript blijft de link naar Spotify werken. */
+(function () {
+  document.querySelectorAll('.luister[data-spotify]').forEach((blok) => {
+    const knop = blok.querySelector('.luisterknop');
+    if (!knop) return;
+    knop.addEventListener('click', () => {
+      const id = blok.dataset.spotify;
+      if (!/^[A-Za-z0-9]{22}$/.test(id)) return;
+      const speler = document.createElement('iframe');
+      speler.src = 'https://open.spotify.com/embed/track/' + id;
+      speler.title = 'Spotify-speler: ' + (blok.querySelector('.luistertitel') || {}).textContent;
+      speler.width = '100%';
+      speler.height = '152';
+      speler.loading = 'lazy';
+      speler.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+      speler.className = 'luisterspeler';
+      knop.replaceWith(speler);
+      const uitleg = blok.querySelector('.luisteruitleg');
+      if (uitleg) uitleg.remove();
+    });
+  });
+})();
