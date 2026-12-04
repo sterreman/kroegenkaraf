@@ -76,6 +76,7 @@ a{color:inherit}
 .dichtlabel{display:inline-block;margin:0 0 16px;padding:5px 10px;border:1.5px solid var(--creme2);
  color:var(--creme);font-family:var(--kop);font-weight:700;font-stretch:85%;font-size:14px;
  letter-spacing:.06em;text-transform:uppercase}
+.seizoenlabel{border-style:dashed}
 .dicht .naam{color:var(--creme2)}
 /* een gesloten zaak toont haar foto in zwart-wit, zoals de tegel Laatste ronde;
    het label Gesloten blijft het eigenlijke signaal */

@@ -846,6 +846,19 @@ def voeg_externe_fotos_toe(data):
     print(f"foto's met open licentie: {geplaatst} geplaatst")
 
 
+# Zomerbars blijven het hele jaar Geverifieerd in de csv; het seizoen toont de site
+# zelf. De pagina's worden elke nacht opnieuw gebouwd, dus het label volgt de maand.
+SEIZOEN_MAANDEN = range(5, 10)  # mei tot en met september
+
+
+def seizoenslabel(d, vandaag=None):
+    """Label voor een open zaak met de tag Zomerbar, anders een lege string."""
+    if d.get('s') == 'Gesloten' or 'Zomerbar' not in (d.get('tags') or []):
+        return ''
+    maand = (vandaag or datetime.date.today()).month
+    return 'Alleen open in het seizoen' if maand in SEIZOEN_MAANDEN else 'Nu buiten seizoen'
+
+
 def pagina(d, buren):
     url = f'{ORIGIN}/{d["u"]}/'
     beeld = f'{ORIGIN}/{d["u"]}/deel.jpg'
@@ -897,6 +910,9 @@ def pagina(d, buren):
     if dicht:
         dichtlabel = ('<p class="dichtlabel">Gesloten'
                       + (f' sinds {e(datum(d["z"]))}' if d.get('z') else '') + '</p>')
+    seizoen = seizoenslabel(d)
+    if seizoen:
+        dichtlabel = f'<p class="dichtlabel seizoenlabel">{e(seizoen)}</p>'
     soort = f'<p class="soort">{e(d["t"])}</p>' if d.get('t') else ''
     plaatsregel = f'<p class="plaats">{plaats_html(gem)}</p>' if gem else (
         f'<p class="plaats">{e(d["p"])}</p>' if d.get('p') else '')
