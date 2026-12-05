@@ -846,17 +846,27 @@ def voeg_externe_fotos_toe(data):
     print(f"foto's met open licentie: {geplaatst} geplaatst")
 
 
-# Zomerbars blijven het hele jaar Geverifieerd in de csv; het seizoen toont de site
-# zelf. De pagina's worden elke nacht opnieuw gebouwd, dus het label volgt de maand.
-SEIZOEN_MAANDEN = range(5, 10)  # mei tot en met september
+# Zomer- en winterbars blijven het hele jaar Geverifieerd in de csv; het seizoen toont
+# de site zelf. De pagina's worden elke nacht opnieuw gebouwd, dus het label volgt de maand.
+SEIZOENEN = {
+    'Zomerbar': ('Alleen open in de zomer', {5, 6, 7, 8, 9}),      # mei tot en met september
+    'Winterbar': ('Alleen open in de winter', {11, 12, 1, 2, 3}),  # november tot en met maart
+}
 
 
 def seizoenslabel(d, vandaag=None):
-    """Label voor een open zaak met de tag Zomerbar, anders een lege string."""
-    if d.get('s') == 'Gesloten' or 'Zomerbar' not in (d.get('tags') or []):
+    """Label voor een open zaak met de tag Zomerbar of Winterbar, anders een lege string.
+
+    Een zaak met beide tags (zoals Zuiderbad) krijgt het label van het lopende seizoen
+    en is alleen in april en oktober buiten seizoen."""
+    tags = d.get('tags') or []
+    if d.get('s') == 'Gesloten' or not any(t in tags for t in SEIZOENEN):
         return ''
     maand = (vandaag or datetime.date.today()).month
-    return 'Alleen open in het seizoen' if maand in SEIZOEN_MAANDEN else 'Nu buiten seizoen'
+    for tag, (label, maanden) in SEIZOENEN.items():
+        if tag in tags and maand in maanden:
+            return label
+    return 'Nu buiten seizoen'
 
 
 def pagina(d, buren):
