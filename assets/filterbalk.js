@@ -22,7 +22,7 @@ const STATUS_CHIP = {'Geverifieerd': 'Online gecontroleerd', 'Te checken': 'Stat
   '': 'Ook gesloten zaken', 'Gesloten': 'Alleen gesloten zaken'};
 /* De kenmerken uit scripts/taxonomy.py, per thema voor het paneel Meer filters. */
 const TAGGROEPEN = [
-  ['Buiten', ['Terras', 'Groot terras', 'Verwarmd terras', 'Café met tuin', 'Aan het water', 'Uitzicht', 'Zomerbar']],
+  ['Buiten', ['Terras', 'Groot terras', 'Verwarmd terras', 'Café met tuin', 'Aan het water', 'Uitzicht', 'Zomerbar', 'Winterbar']],
   ['Drinken', ['Speciaalbier', 'Grote bierkaart', 'Belgische bieren', 'Trappist', 'Brouwerijcafé', 'Cocktails',
     'Wijn', 'Natuurwijn', 'Aperitief', 'Sterke drank', 'Koffie']],
   ['Eten', ['Eten', 'Snacks', 'Kleine kaart', 'Lunch', 'Ontbijt', 'Brunch']],

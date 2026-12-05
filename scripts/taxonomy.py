@@ -7,7 +7,7 @@ TAGS = ('Terras|Groot terras|Verwarmd terras|Live muziek|DJ|Jazz|Rock|Dansen|Fee
         'Eten|Kleine kaart|Lunch|Brunch|Snacks|Historisch|Authentiek interieur|Erfgoed|Dorpscafé|'
         'Buurtcafé|Stamcafé|Studentencafé|Fietscafé|Wielercafé|Wandelcafé|Motorrijders|Gezinsvriendelijk|Honden welkom|'
         'Late night|Rustig|Gezellig|Trendy|Alternatief|Speakeasy|Date night|Café met tuin|'
-        'Aan het water|Uitzicht|Zomerbar|Koffie|Ontbijt').split('|')
+        'Aan het water|Uitzicht|Zomerbar|Winterbar|Koffie|Ontbijt').split('|')
 
 def parse_tags(value):
     tags = [tag.strip() for tag in (value or '').split(';') if tag.strip()]
