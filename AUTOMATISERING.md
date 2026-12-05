@@ -176,9 +176,8 @@ Een zaak die nog moet openen (of na een sluiting heropent) staat op Te checken m
 - Cafépagina, lijst, gemeentepagina en kaart: tot en met de dag of maand van de opening
   "Opent op 8 januari 2027" of "Opent in februari 2027", daarna "Opening aangekondigd"
   (nog niet bevestigd). De status blijft Te checken tot een ronde de zaak op Maps open ziet.
-- Startpagina, blok Nieuw en binnenkort: openingen vanaf 90 dagen vooraf; de drie eerstvolgende
-  staan voor Pas open, de rest erachter. Een voorbije, onbevestigde opening blijft er nog 30 dagen
-  achteraan staan. De pagina rekent dat zelf uit, dus het blok veroudert niet zonder bouw.
+- Startpagina: een eigen blok Binnenkort open, onder Pas open. Openingen staan erin vanaf 90 dagen
+  vooraf, de vroegste eerst. Een voorbije, onbevestigde opening blijft er nog 30 dagen achteraan staan. De pagina rekent dat zelf uit, dus het blok veroudert niet zonder bouw.
 - Zodra de zaak Geverifieerd is, telt `Opent:` niet meer; dan neemt `Pas open: JJJJ-MM nieuw|heropend`
   het over. Haal de Opent-regel dan wel weg.
 - Een Gesloten zaak met nog een Opent-regel geeft een LET OP en wordt genegeerd.

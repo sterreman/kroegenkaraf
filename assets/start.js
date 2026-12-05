@@ -171,10 +171,10 @@ function tekenRonde(pool, rooster) {
   teken();
 }
 
-/* ---- nieuw en binnenkort -------------------------------------------------------
-   Eerst de zaken die binnenkort openen (start.binnenkort, met 'op' als JJJJ-MM of
-   JJJJ-MM-DD, de vroegste eerst), dan de recent (her)geopende zaken uit
-   assets/nieuwopen.json, de recentste eerst. "sinds" is een maand (JJJJ-MM); de tegel
+/* ---- pas open en binnenkort open ------------------------------------------------
+   Pas open: de recent (her)geopende zaken uit assets/nieuwopen.json, de recentste
+   eerst. Binnenkort open, een eigen blok eronder: de zaken uit start.binnenkort (met
+   'op' als JJJJ-MM of JJJJ-MM-DD), de vroegste eerst. "sinds" is een maand (JJJJ-MM); de tegel
    toont alleen wat de voorbije zes maanden opende. Een opening staat erin vanaf 90
    dagen vooraf en blijft nog 30 dagen na de datum staan zolang niemand ze bevestigd
    heeft (dan als "aangekondigd"). Dat rekent de pagina zelf, zodat de tegel niet
@@ -221,28 +221,33 @@ function pasOpenKaart(d) {
     + `<span class="caferede">${esc(d.k || eersteZin(d.i))}</span></a></li>`;
 }
 
-function tekenPasOpen(rij, komend) {
-  /* de drie eerstvolgende openingen, dan wat net open is, zodat Pas open niet achter de
-     knop verdwijnt; daarna de latere openingen en achteraan een opening die voorbij is
-     maar nog niet bevestigd */
-  const komt = binnenkortPool(komend), vroeg = komt.filter(d => d._vroeg);
-  const pool = vroeg.slice(0, 3).concat(pasOpenPool(rij), vroeg.slice(3), komt.filter(d => !d._vroeg));
+/* Twee blokken met dezelfde opbouw: Pas open (sectie 'pasopen') en Binnenkort open
+   (sectie 'binnenkort'). Elk toont er eerst zes, met een knop voor de rest. */
+function tekenKaartjes(sectie, pool) {
   if (!pool.length) return;
-  const lijst = $('pasopenlijst');
+  const lijst = $(sectie + 'lijst');
   lijst.innerHTML = pool.slice(0, ZES).map(pasOpenKaart).join('');
-  $('pasopen').hidden = false;
+  $(sectie).hidden = false;
   if (pool.length > ZES) {
-    const knop = $('pasopenmeer');
-    $('pasopenaantal').textContent = pool.length;
-    $('pasopenmeerp').hidden = false;
+    const knop = $(sectie + 'meer');
+    $(sectie + 'aantal').textContent = pool.length;
+    $(sectie + 'meerp').hidden = false;
     knop.addEventListener('click', () => {
       lijst.insertAdjacentHTML('beforeend', pool.slice(ZES).map(pasOpenKaart).join(''));
       knop.setAttribute('aria-expanded', 'true');
-      $('pasopenmeerp').hidden = true;
+      $(sectie + 'meerp').hidden = true;
       const eerste = lijst.children[ZES] && lijst.children[ZES].querySelector('a');
       if (eerste) eerste.focus({preventScroll: true});
     });
   }
+}
+
+function tekenPasOpen(rij, komend) {
+  tekenKaartjes('pasopen', pasOpenPool(rij));
+  /* eerst wat nog moet openen, de vroegste eerst; een opening die voorbij is maar
+     nog niet bevestigd, komt achteraan */
+  const komt = binnenkortPool(komend);
+  tekenKaartjes('binnenkort', komt.filter(d => d._vroeg).concat(komt.filter(d => !d._vroeg)));
 }
 
 function tekenOntdek(keuze) {
