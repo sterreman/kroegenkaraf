@@ -25,6 +25,22 @@ const zonderSpatie = s => s.replace(/ /g, '');
 const esc = s => (s || '').replace(/[&<>"]/g, c =>
   ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 
+/* Een aangekondigde opening ('op' in de data, uit "Opent:" in de Notitie). Zolang de zaak
+   Te checken is: tot en met de dag of maand van de opening "Opent op ..." of "Opent in ...",
+   daarna "Opening aangekondigd" (nog niet bevestigd). Zelfde regel als opening() in
+   scripts/cafepaginas.py en in start.js. */
+function openingInfo(d) {
+  const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(d.op || '');
+  if (d.s !== 'Te checken' || !m) return null;
+  const mnd = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli',
+    'augustus', 'september', 'oktober', 'november', 'december'][+m[2] - 1];
+  const einde = m[3] ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(+m[1], +m[2], 0);
+  const nu = new Date(); nu.setHours(0, 0, 0, 0);
+  const tekst = m[3] ? `op ${+m[3]} ${mnd} ${m[1]}` : `in ${mnd} ${m[1]}`;
+  const binnenkort = nu <= einde;
+  return {binnenkort, tekst, label: binnenkort ? 'Opent ' + tekst : 'Opening aangekondigd'};
+}
+
 function mapsUrl(d) {
   return 'https://www.google.com/maps/search/?api=1&query='
     + encodeURIComponent([d.n, d.a, d.g, 'België'].filter(Boolean).join(', '));

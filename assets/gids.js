@@ -17,6 +17,8 @@ function geslotenMelding(n) {
 
 function statusRegel(d) {
   if (d.s === 'Gesloten') return `<span class="zstatus dicht">Gesloten${d.z ? ' sinds ' + esc(d.z) : ''}</span>`;
+  const o = openingInfo(d);
+  if (o) return `<span class="zstatus todo opent">${esc(o.label)}</span>`;
   if (d.s === 'Te checken') return '<span class="zstatus todo">Status te bevestigen</span>';
   return '';
 }
