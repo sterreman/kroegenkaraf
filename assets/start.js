@@ -171,12 +171,30 @@ function tekenRonde(pool, rooster) {
   teken();
 }
 
-/* ---- pas open ----------------------------------------------------------------
-   Recent (her)geopende zaken uit assets/nieuwopen.json, al gesorteerd met de
-   recentste eerst. "sinds" is een maand (JJJJ-MM); de tegel toont alleen wat de
-   voorbije zes maanden opende en telt dat hier, zodat ze niet veroudert als er
-   een tijd geen nieuwe bouw is. Eerst zes, met een knop voor de rest. */
+/* ---- nieuw en binnenkort -------------------------------------------------------
+   Eerst de zaken die binnenkort openen (start.binnenkort, met 'op' als JJJJ-MM of
+   JJJJ-MM-DD, de vroegste eerst), dan de recent (her)geopende zaken uit
+   assets/nieuwopen.json, de recentste eerst. "sinds" is een maand (JJJJ-MM); de tegel
+   toont alleen wat de voorbije zes maanden opende. Een opening staat erin vanaf 90
+   dagen vooraf en blijft nog 30 dagen na de datum staan zolang niemand ze bevestigd
+   heeft (dan als "aangekondigd"). Dat rekent de pagina zelf, zodat de tegel niet
+   veroudert als er een tijd geen nieuwe bouw is. Eerst zes, met een knop voor de rest. */
 const PAS_OPEN_MAANDEN = 6;
+const BINNENKORT_DAGEN = 90, AANGEKONDIGD_DAGEN = 30;
+
+function binnenkortPool(rij) {
+  const nu = new Date(); nu.setHours(0, 0, 0, 0);
+  const dag = 864e5;
+  return (rij || []).map(d => {
+    const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(d.op || '');
+    if (!d.u || !m) return null;
+    const begin = new Date(+m[1], +m[2] - 1, m[3] ? +m[3] : 1);
+    const einde = m[3] ? begin : new Date(+m[1], +m[2], 0);
+    if (begin - nu > BINNENKORT_DAGEN * dag || nu - einde > AANGEKONDIGD_DAGEN * dag) return null;
+    return Object.assign({}, d, {_begin: begin, _vroeg: nu <= einde,
+      _tekst: (m[3] ? +m[3] + ' ' : '') + MAANDEN[+m[2] - 1] + ' ' + m[1]});
+  }).filter(Boolean).sort((x, y) => x._begin - y._begin);
+}
 
 function pasOpenPool(rij) {
   const nu = new Date(), grens = nu.getFullYear() * 12 + nu.getMonth() - PAS_OPEN_MAANDEN;
@@ -187,6 +205,12 @@ function pasOpenPool(rij) {
 }
 
 function pasOpenKaart(d) {
+  if (d._tekst) return `<li class="cafekaart binnenkort${d.foto ? ' metfoto' : ''}"><a href="/${esc(d.u)}/">`
+    + `<span class="pasdatum"><b>${d._vroeg ? 'Opent' : 'Aangekondigd'}</b> ${esc(d._tekst)}</span>`
+    + (d.foto ? `<span class="cafefoto"><img src="fotos/${esc(d.foto)}-klein.avif" alt="" width="92" height="92" loading="lazy" decoding="async"></span>` : '')
+    + `<span class="cafenaam">${esc(d.n)}</span>`
+    + `<span class="cafeplaats">${esc(d.g || d.p)}</span>`
+    + `<span class="caferede">${esc(d.k || eersteZin(d.i))}</span></a></li>`;
   const [j, m] = d.sinds.split('-');
   const wat = d.soort === 'heropend' ? 'Heropend' : 'Nieuw';
   return `<li class="cafekaart${d.foto ? ' metfoto' : ''}"><a href="/${esc(d.u)}/">`
@@ -197,8 +221,12 @@ function pasOpenKaart(d) {
     + `<span class="caferede">${esc(d.k || eersteZin(d.i))}</span></a></li>`;
 }
 
-function tekenPasOpen(rij) {
-  const pool = pasOpenPool(rij);
+function tekenPasOpen(rij, komend) {
+  /* de drie eerstvolgende openingen, dan wat net open is, zodat Pas open niet achter de
+     knop verdwijnt; daarna de latere openingen en achteraan een opening die voorbij is
+     maar nog niet bevestigd */
+  const komt = binnenkortPool(komend), vroeg = komt.filter(d => d._vroeg);
+  const pool = vroeg.slice(0, 3).concat(pasOpenPool(rij), vroeg.slice(3), komt.filter(d => !d._vroeg));
   if (!pool.length) return;
   const lijst = $('pasopenlijst');
   lijst.innerHTML = pool.slice(0, ZES).map(pasOpenKaart).join('');
@@ -254,7 +282,7 @@ function toonOpPad() {
 toonOpPad();
 function toon(start) {
   tekenRonde(start.ronde, start.ronderooster);
-  tekenPasOpen(start.nieuw);
+  tekenPasOpen(start.nieuw, start.binnenkort);
   const pool = ontdekPool(start.zaken || []);
   const perId = {};
   pool.forEach(d => { if (d.id) perId[d.id] = d; });
@@ -325,6 +353,8 @@ function terugval() {
         .filter(r => perId[r.id] && perId[r.id].s === 'Geverifieerd')
         .map(r => Object.assign({}, perId[r.id], {sinds: r.sinds, soort: r.soort}))
         .sort((x, y) => y.sinds.localeCompare(x.sinds)),
+      binnenkort: data.filter(d => d.s === 'Te checken' && d.op)
+        .sort((x, y) => x.op.localeCompare(y.op)),
       aantal: data.length,
       open: data.filter(d => d.s !== 'Gesloten').length,
       gesloten: data.filter(d => d.s === 'Gesloten').length,

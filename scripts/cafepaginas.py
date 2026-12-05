@@ -529,7 +529,7 @@ ICOON_DEEL = ('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5
               '<circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/>'
               '<path d="m8.3 13.3 7.4 4.4M15.7 6.3l-7.4 4.4"/></svg>')
 
-VERSIE = 'balk-20261128'
+VERSIE = 'binnenkort-20261205'
 
 ICOON_WEB = ('<svg class="lijn" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/>'
              '<path d="M2.8 12h18.4M12 2.8c2.6 2.6 3.8 5.7 3.8 9.2s-1.2 6.6-3.8 9.2c-2.6-2.6-3.8-5.7-3.8-9.2'
@@ -627,6 +627,12 @@ def status_blok(d):
     Openingsuren staan, als we ze kennen, in de Info van de zaak."""
     if d.get('s') == 'Gesloten':
         return ''
+    o = opening(d)
+    if o and o[0] == 'binnenkort':
+        return (f'<p class="controle">Nog niet open. De opening staat gepland {e(o[1])}.</p>')
+    if o:
+        return (f'<p class="controle">De opening stond gepland {e(o[1])}, maar is nog niet '
+                'bevestigd. Controleer voor je bezoek of de zaak al open is.</p>')
     if d.get('s') != 'Geverifieerd':
         return ('<p class="controle">Status nog te bevestigen. Controleer voor je bezoek of de '
                 'zaak nog open is.</p>')
@@ -869,6 +875,37 @@ def seizoenslabel(d, vandaag=None):
     return 'Nu buiten seizoen'
 
 
+# Een aangekondigde opening ("Opent: JJJJ-MM(-DD)" in de Notitie, als 'op' in de data).
+# De zaak blijft Te checken tot een ronde haar op Google Maps open ziet; dan wordt ze
+# Geverifieerd met Pas open en telt 'op' niet meer. Tot en met de dag (of de maand) van
+# de opening heet ze "binnenkort", daarna "aangekondigd": de site beweert dan niet dat
+# ze open is. start.js en gemeen.js rekenen op dezelfde manier.
+BINNENKORT_DAGEN = 90     # zo ver vooruit staat een opening op de startpagina
+AANGEKONDIGD_DAGEN = 30   # zo lang na de datum blijft een onbevestigde opening daar staan
+
+
+def opening(d, vandaag=None):
+    """(fase, datumtekst, begin, einde) of None. fase is 'binnenkort' of 'aangekondigd'."""
+    if d.get('s') != 'Te checken':
+        return None
+    m = re.fullmatch(r'(\d{4})-(\d{2})(?:-(\d{2}))?', d.get('op') or '')
+    if not m:
+        return None
+    j, mnd, dag = int(m[1]), int(m[2]), m[3] and int(m[3])
+    begin = datetime.date(j, mnd, dag or 1)
+    einde = begin if dag else (datetime.date(j + mnd // 12, mnd % 12 + 1, 1) - datetime.timedelta(days=1))
+    tekst = f'op {dag} {MAANDEN[mnd - 1]} {j}' if dag else f'in {MAANDEN[mnd - 1]} {j}'
+    fase = 'binnenkort' if (vandaag or vandaag_be()) <= einde else 'aangekondigd'
+    return fase, tekst, begin, einde
+
+
+def openinglabel(d, vandaag=None):
+    o = opening(d, vandaag)
+    if not o:
+        return ''
+    return f'Opent {o[1]}' if o[0] == 'binnenkort' else 'Opening aangekondigd'
+
+
 def pagina(d, buren):
     url = f'{ORIGIN}/{d["u"]}/'
     beeld = f'{ORIGIN}/{d["u"]}/deel.jpg'
@@ -885,15 +922,22 @@ def pagina(d, buren):
         + (f', {d["a"]}' if d.get('a') else '') + '. Adres, ligging en cafés in de buurt.')
     if dicht:
         omschrijving = kort(f'Gesloten{" sinds " + d["z"] if d.get("z") else ""}. ' + omschrijving)
+    elif openinglabel(d):
+        omschrijving = kort(f'{openinglabel(d)}. ' + omschrijving)
     waar = plaats(gem) or d.get("p", "")
     deeltekst = f'{d["n"]} in {waar}, gevonden op Kroeg & Karaf'
     # Wie deelt, kiest eerst wat hij wil zeggen. Bij een gesloten zaak heeft
-    # "ik zit hier" of "gaan we eens" geen zin, daar blijft alleen de tip.
+    # "ik zit hier" of "gaan we eens" geen zin, daar blijft alleen de tip. Een zaak die
+    # nog moet openen krijgt geen "ik zit hier".
+    nog_dicht = opening(d) is not None
     deelkeuzes = [] if dicht else [
         ('Ik zit hier', f'Ik zit in {d["n"]} in {waar}. Kom af?', 'Kom af?'),
         ('Binnenkort', f'Gaan we binnenkort eens iets drinken in {d["n"]} in {waar}?', 'Iets drinken?'),
         ('Tip', deeltekst, d['n']),
     ]
+    if nog_dicht:
+        deelkeuzes = [('Binnenkort', f'{d["n"]} in {waar} opent binnenkort. Gaan we eens?', 'Gaan we eens?'),
+                      ('Tip', deeltekst, d['n'])]
     q = urllib.parse.quote
 
     kruimel = ['<a href="/lijst">Alle cafés</a>']
@@ -923,6 +967,8 @@ def pagina(d, buren):
     seizoen = seizoenslabel(d)
     if seizoen:
         dichtlabel = f'<p class="dichtlabel seizoenlabel">{e(seizoen)}</p>'
+    if openinglabel(d):
+        dichtlabel = f'<p class="dichtlabel openlabel">{e(openinglabel(d))}</p>'
     soort = f'<p class="soort">{e(d["t"])}</p>' if d.get('t') else ''
     plaatsregel = f'<p class="plaats">{plaats_html(gem)}</p>' if gem else (
         f'<p class="plaats">{e(d["p"])}</p>' if d.get('p') else '')
@@ -1241,6 +1287,8 @@ def lijst_regel(d, met_plaats=''):
     adres = ', '.join(x for x in (d.get('a'), met_plaats) if x)
     meta = ' · '.join(x for x in (d.get('t'), adres) if x)
     todo = '<span class="gstatus">Status nog te bevestigen</span>' if d.get('s') == 'Te checken' else ''
+    if openinglabel(d):
+        todo = f'<span class="gstatus">{e(openinglabel(d))}</span>'
     dicht = (f'<span class="gstatus">Gesloten{" sinds " + e(datum(d["z"])) if d.get("z") else ""}</span>'
              if d.get('s') == 'Gesloten' else '')
     return (f'<li><a class="gnaam" href="/{e(d["u"])}/">{e(d["n"])}</a>'
@@ -1885,6 +1933,7 @@ def schrijf_start(data):
         'provincies': sorted(provincies.items(), key=lambda x: sleutel(x[0])),
         'zaken': zaken, 'ronde': ronde,
         'nieuw': pas_open(per_id),
+        'binnenkort': binnenkort(data),
         'rooster': ontdek_rooster([z['id'] for z in zaken if z.get('s') == 'Geverifieerd' and z.get('u') and z.get('i')],
                                   (vorig or {}).get('rooster'), vandaag),
         'ronderooster': ontdek_rooster([z['id'] for z in ronde if z.get('u') and sluiting_einde(z.get('z')) <= grens],
@@ -1892,6 +1941,21 @@ def schrijf_start(data):
     (SITE / 'data/start.json').write_text(
         json.dumps(start, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
     return start
+
+
+def binnenkort(data):
+    """De zaken met een aangekondigde opening voor het blok Nieuw en binnenkort op de
+    startpagina. Welke er vandaag in vallen (90 dagen vooruit, 30 dagen na de datum)
+    beslist de pagina zelf, zodat het blok ook zonder nieuwe bouw klopt."""
+    uit = []
+    for d in data:
+        if not opening(d) or not d.get('u'):
+            continue
+        z = {k: d[k] for k in ('id', 'n', 'g', 'p', 'u', 'foto', 'k', 'op') if d.get(k)}
+        if d.get('i'):
+            z['i'] = d['i'].split('\n')[0][:240]
+        uit.append(z)
+    return sorted(uit, key=lambda z: z['op'])
 
 
 def pas_open(per_id):

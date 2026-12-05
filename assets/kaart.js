@@ -245,7 +245,10 @@ function datum(t) {
 }
 
 function ballon(d) {
-  const status = d.s === 'Geverifieerd'
+  const o = openingInfo(d);
+  const status = o ? (o.binnenkort ? 'Nog niet open. De opening staat gepland ' + esc(o.tekst) + '.'
+      : 'De opening stond gepland ' + esc(o.tekst) + ', maar is nog niet bevestigd.')
+    : d.s === 'Geverifieerd'
     ? 'Online gecontroleerd' + (d.v ? ' op ' + esc(datum(d.v)) : '') + '. Dat zegt niets over de openingsuren van vandaag.'
     : 'Status te bevestigen. Controleer voor je bezoek of de zaak nog actief is.';
   return `<div class="ballon">`

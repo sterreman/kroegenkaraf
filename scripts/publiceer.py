@@ -294,9 +294,37 @@ for naam in sorted(os.listdir(FOTOS), key=fotovolgorde) if os.path.isdir(FOTOS) 
 if stuk:
     sys.exit('STOP: onleesbare foto’s: ' + '; '.join(stuk))
 
+# ---- aangekondigde opening uit de Notitie --------------------------------------
+# Een zaak die nog moet openen staat op Te checken met een regel in haar Notitie:
+# "Opent: 2027-01-08" (dag bekend) of "Opent: 2027-02" (alleen de maand). Alleen
+# die datum gaat naar de site, als 'op'; de rest van de Notitie blijft intern.
+# Wat de site ermee toont (label, startpagina) hangt af van de status en de datum.
+OPENT = re.compile(r'(?<![\w-])opent\s*:\s*(\d{4})-(\d{1,2})(?:-(\d{1,2}))?\b', re.I)
+
+
+def opent(r, number):
+    notitie = r.get('Notitie') or ''
+    m = OPENT.search(notitie)
+    if not m:
+        if re.search(r'(?<![\w-])opent\s*:', notitie, re.I):
+            print(f'  LET OP: csv-rij {number} noemt Opent: in de Notitie, maar niet als '
+                  f'"Opent: JJJJ-MM" of "Opent: JJJJ-MM-DD"; niet meegenomen.')
+        return ''
+    jaar, maand, dag = int(m[1]), int(m[2]), m[3] and int(m[3])
+    try:
+        datetime.date(jaar, maand, dag or 1)
+    except ValueError:
+        print(f'  LET OP: csv-rij {number} heeft een ongeldige datum bij Opent:.')
+        return ''
+    if (r.get('Status') or '').strip() == 'Gesloten':
+        print(f'  LET OP: csv-rij {number} is Gesloten maar heeft nog Opent: in de Notitie; genegeerd.')
+        return ''
+    return f'{jaar}-{maand:02d}' + (f'-{dag:02d}' if dag else '')
+
+
 # ---- zaken.json --------------------------------------------------------------
 data = []
-for r in rows:
+for number, r in enumerate(rows, 2):
     v_ = lambda k: (r.get(k) or '').strip()
     d = {'id': v_('ID'), 'n': v_('Naam'), 'g': v_('Gemeente'), 'p': v_('Provincie'),
          'a': v_('Adres'), 't': v_('Soort'), 'i': v_('Info'), 'k': v_('Kort'),
@@ -305,7 +333,8 @@ for r in rows:
          'd': v_('Datum toegevoegd'), 'v': v_('Geverifieerd op'),
          'fb': sociaal(r.get('Facebook'), 'www.facebook.com'),
          'ig': sociaal(r.get('Instagram'), 'www.instagram.com'),
-         'w': website(r.get('Website'))}
+         'w': website(r.get('Website')),
+         'op': opent(r, number)}
     for kol, sleutel in (('Latitude', 'lat'), ('Longitude', 'lon')):
         v = (r.get(kol) or '').strip()
         if v:

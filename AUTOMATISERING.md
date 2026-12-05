@@ -166,3 +166,21 @@ de head, de datum uit `oppad.json`, de besproken cafés uit `verhalen.json`) en 
 `og:site_name`, `og:locale` en `twitter:card` aan waar ze ontbreken. `/oppad` krijgt een
 `CollectionPage`, de startpagina `WebSite` en `Organization`. Alles staat vlak voor `</head>`
 tussen markeringen `<!--data:...-->`; in de bronbestanden hoeft daar niets voor te staan.
+
+## Binnenkort open (5 december 2026)
+
+Een zaak die nog moet openen (of na een sluiting heropent) staat op Te checken met een regel
+`Opent: JJJJ-MM-DD` (dag bekend) of `Opent: JJJJ-MM` (alleen de maand) in de Notitie.
+`publiceer.py` zet alleen die datum als `op` in `zaken.json`; de rest van de Notitie blijft intern.
+
+- Cafépagina, lijst, gemeentepagina en kaart: tot en met de dag of maand van de opening
+  "Opent op 8 januari 2027" of "Opent in februari 2027", daarna "Opening aangekondigd"
+  (nog niet bevestigd). De status blijft Te checken tot een ronde de zaak op Maps open ziet.
+- Startpagina, blok Nieuw en binnenkort: openingen vanaf 90 dagen vooraf; de drie eerstvolgende
+  staan voor Pas open, de rest erachter. Een voorbije, onbevestigde opening blijft er nog 30 dagen
+  achteraan staan. De pagina rekent dat zelf uit, dus het blok veroudert niet zonder bouw.
+- Zodra de zaak Geverifieerd is, telt `Opent:` niet meer; dan neemt `Pas open: JJJJ-MM nieuw|heropend`
+  het over. Haal de Opent-regel dan wel weg.
+- Een Gesloten zaak met nog een Opent-regel geeft een LET OP en wordt genegeerd.
+- Zelfde regel op drie plaatsen: `opening()` in `scripts/cafepaginas.py`, `openingInfo()` in
+  `assets/gemeen.js` en `binnenkortPool()` in `assets/start.js`.
