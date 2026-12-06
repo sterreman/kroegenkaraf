@@ -88,8 +88,13 @@ let plekNaam = 'jou';
 /* Zoom zo dat de plek en de acht dichtste zaken samen in beeld staan. In een
    stad is dat een paar straten, op het platteland een paar dorpen. Een vaste
    zoomstand zou op het platteland vaak een lege kaart geven. */
+/* Een zomer- of winterbar buiten haar seizoen komt niet in de buurtlijst: ze is dan
+   dicht. Haar speld blijft wel op de kaart, met "Nu buiten seizoen" in het ballonnetje.
+   Wie zelf op Zomerbar of Winterbar filtert, ziet ze wel, ook buiten het seizoen. */
 function dichtsteZaken() {
-  return ZICHTBAAR.map(d => [afstand(mijnPlek, [d.lat, d.lon]), d])
+  const seizoenGekozen = f.tags.some(t => SEIZOENEN[t]);
+  return ZICHTBAAR.filter(d => seizoenGekozen || !buitenSeizoen(d))
+    .map(d => [afstand(mijnPlek, [d.lat, d.lon]), d])
     .sort((x, y) => x[0] - y[0]);
 }
 function toonBuurt() {
@@ -246,7 +251,9 @@ function datum(t) {
 
 function ballon(d) {
   const o = openingInfo(d);
-  const status = o ? (o.binnenkort ? 'Nog niet open. De opening staat gepland ' + esc(o.tekst) + '.'
+  const status = buitenSeizoen(d) ? 'Nu buiten seizoen. Deze zaak is alleen in '
+      + ((d.tags || []).includes('Zomerbar') ? 'de zomer' : 'de winter') + ' open.'
+    : o ? (o.binnenkort ? 'Nog niet open. De opening staat gepland ' + esc(o.tekst) + '.'
       : 'De opening stond gepland ' + esc(o.tekst) + ', maar is nog niet bevestigd.')
     : d.s === 'Geverifieerd'
     ? 'Online gecontroleerd' + (d.v ? ' op ' + esc(datum(d.v)) : '') + '. Dat zegt niets over de openingsuren van vandaag.'
