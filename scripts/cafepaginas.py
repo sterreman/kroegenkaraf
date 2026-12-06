@@ -331,7 +331,10 @@ def doorverwijzingen(data, weg):
 # ---- in de buurt -------------------------------------------------------------
 
 def zoek_buren(data):
-    open_ = [d for d in data if 'lat' in d and d.get('s') != 'Gesloten']
+    # Een zomer- of winterbar buiten haar seizoen is dan dicht en hoort niet in het blok
+    # In de buurt. De pagina's worden elke nacht gebouwd, dus dit volgt de maand.
+    open_ = [d for d in data if 'lat' in d and d.get('s') != 'Gesloten'
+             and seizoenslabel(d) != 'Nu buiten seizoen']
     buren = {}
     for d in data:
         if 'lat' not in d:
@@ -2008,7 +2011,7 @@ def laatste_ronde(data, per_id, open_):
     pad = SITE / 'assets/laatsteronde.json'
     if not pad.exists():
         return []
-    met_ligging = [d for d in open_ if 'lat' in d]
+    met_ligging = [d for d in open_ if 'lat' in d and seizoenslabel(d) != 'Nu buiten seizoen']
     uit = []
     for i in json.loads(pad.read_text(encoding='utf-8')).get('ids', []):
         d = per_id.get(i)

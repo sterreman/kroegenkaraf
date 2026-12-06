@@ -50,8 +50,9 @@ function km(x) {
    dicht is. Een café met status te bevestigen telt daarbij half. */
 function zoekMidden(vertrek) {
   const kand = [];
+  const seizoenGekozen = f.tags.some(t => SEIZOENEN[t]);   /* zomer- of winterbar buiten seizoen is dicht */
   for (const d of DATA) {
-    if (!d.lat || d.s === 'Gesloten' || !match(d)) continue;
+    if (!d.lat || d.s === 'Gesloten' || !match(d) || (!seizoenGekozen && buitenSeizoen(d))) continue;
     const ritten = vertrek.map(v => afstand(v.ll, [d.lat, d.lon]));
     kand.push({d, ritten, max: Math.max(...ritten)});
   }

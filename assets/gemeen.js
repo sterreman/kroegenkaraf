@@ -25,6 +25,17 @@ const zonderSpatie = s => s.replace(/ /g, '');
 const esc = s => (s || '').replace(/[&<>"]/g, c =>
   ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 
+/* Zomer- en winterbars blijven het hele jaar Geverifieerd in de csv. Buiten hun seizoen
+   horen ze niet bij wat er nu in de buurt open is. Zelfde maanden als SEIZOENEN in
+   scripts/cafepaginas.py; een zaak met beide tags is alleen in april en oktober dicht. */
+const SEIZOENEN = {Zomerbar: [5, 6, 7, 8, 9], Winterbar: [11, 12, 1, 2, 3]};
+function buitenSeizoen(d, nu = new Date()) {
+  const tags = (d.tags || []).filter(t => SEIZOENEN[t]);
+  if (!tags.length || d.s === 'Gesloten') return false;
+  const maand = nu.getMonth() + 1;
+  return !tags.some(t => SEIZOENEN[t].includes(maand));
+}
+
 /* Een aangekondigde opening ('op' in de data, uit "Opent:" in de Notitie). Zolang de zaak
    Te checken is: tot en met de dag of maand van de opening "Opent op ..." of "Opent in ...",
    daarna "Opening aangekondigd" (nog niet bevestigd). Zelfde regel als opening() in
