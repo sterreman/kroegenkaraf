@@ -25,6 +25,9 @@
     "bindings": [{ "name": "TELLER", "class_name": "Teller" }]
   },
   "migrations": [{ "tag": "assistent-v1", "new_sqlite_classes": ["Teller"] }],
+  // Elke ochtend om 6.00 UTC (7.00 of 8.00 in België): het overzicht van de vragen aan de
+  // assistent van gisteren per mail naar MELDING_AAN (scheduled in worker/melding.js).
+  "triggers": { "crons": ["0 6 * * *"] },
   // Instellingen van de assistent. De sleutel zelf is een secret: GEMINI_API_KEY (zie ASSISTENT.md).
   // Alleen vragen die echt naar Gemini gaan tellen mee. Is de limiet op, dan toont /vraag
   // de beste treffers uit de gids zonder AI.

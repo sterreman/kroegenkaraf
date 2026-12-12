@@ -27,7 +27,8 @@
      en de tellers van vorige dagen worden opgeruimd.
 
    Instellen: alleen het secret GEMINI_API_KEY (zie ASSISTENT.md). Zonder secret
-   werkt de pagina in terugvalstand. Er wordt niets van de vragen bewaard of gelogd. */
+   werkt de pagina in terugvalstand. De vragen komen anoniem in een vragenlog (30 dagen,
+   geen IP of locatie) met elke ochtend een overzicht per mail: zie Vragenlog onderaan. */
 
 const KANDIDATEN = 30;
 const MAX_VRAAG = 300;
@@ -438,13 +439,18 @@ export async function vraag(request, env) {
     return json(503, { ok: false, tekst: 'De gids is even niet bereikbaar. Probeer het later opnieuw.' });
   }
   const sel = selecteer(tekst || 'iets drinken', data, plek);
+  // Elk antwoord vanaf hier komt anoniem in het vragenlog (zie Vragenlog onderaan).
+  const klaar = async (obj, uitkomst) => {
+    await logVraag(env, { v: tekst, b: !!plek.lat, u: uitkomst, z: (obj.zaken || []).map(x => x.n) });
+    return json(200, obj);
+  };
   if (sel.vraagPlaats) {
-    return json(200, { ok: true, antwoord: 'Waar wil je ongeveer op café? Noem een gemeente of streek, of gebruik je locatie.', zaken: [] });
+    return klaar({ ok: true, antwoord: 'Waar wil je ongeveer op café? Noem een gemeente of streek, of gebruik je locatie.', zaken: [] }, 'vroeg naar plaats');
   }
   if (!sel.kandidaten.length) {
-    return json(200, { ok: true, antwoord: 'Daar vond ik niets voor in de gids. Probeer een andere gemeente of een ander kenmerk.', zaken: [] });
+    return klaar({ ok: true, antwoord: 'Daar vond ik niets voor in de gids. Probeer een andere gemeente of een ander kenmerk.', zaken: [] }, 'niets gevonden');
   }
-  if (!env.GEMINI_API_KEY) return json(200, terugval(sel, 'geen'));
+  if (!env.GEMINI_API_KEY) return klaar(terugval(sel, 'geen'), 'zonder AI (geen sleutel)');
 
   // de harde daglimiet: pas tellen als de vraag echt naar Gemini gaat
   if (env.TELLER) {
@@ -458,13 +464,13 @@ export async function vraag(request, env) {
       });
       const t = await r.json();
       if (!t.ok) {
-        return json(200, t.reden === 'bezoeker'
-          ? { ...terugval(sel, 'limiet'), antwoord: 'Je stelde vandaag al heel wat vragen. Dit zijn de beste treffers uit de gids; morgen denkt de assistent weer mee.' }
-          : terugval(sel, 'limiet'));
+        return t.reden === 'bezoeker'
+          ? klaar({ ...terugval(sel, 'limiet'), antwoord: 'Je stelde vandaag al heel wat vragen. Dit zijn de beste treffers uit de gids; morgen denkt de assistent weer mee.' }, 'zonder AI (limiet bezoeker)')
+          : klaar(terugval(sel, 'limiet'), 'zonder AI (daglimiet)');
       }
     } catch (err) {
       console.error('teller niet bereikbaar', err);
-      return json(200, terugval(sel, 'fout'));   // zonder teller geen Gemini: liever veilig
+      return klaar(terugval(sel, 'fout'), 'zonder AI (teller onbereikbaar)');   // zonder teller geen Gemini: liever veilig
     }
   }
 
@@ -474,17 +480,17 @@ export async function vraag(request, env) {
     if (!uit.zaken.length) {
       const deels = sel.kandidaten.filter(c => c.past && c.past.length);
       if (deels.length) {
-        return json(200, {
+        return klaar({
           ok: true,
           antwoord: 'Niets in de gids voldoet aan alles wat je vraagt. Deze cafés komen het dichtst in de buurt.',
           zaken: deels.slice(0, MAX_ZAKEN).map(c => kaart(c, c.k || eersteZin(c.i))),
-        });
+        }, 'vangnet');
       }
     }
-    return json(200, { ok: true, ...uit });
+    return klaar({ ok: true, ...uit }, 'AI');
   } catch (err) {
     console.error('gemini faalde', String(err).slice(0, 300));
-    return json(200, terugval(sel, 'fout'));
+    return klaar(terugval(sel, 'fout'), 'zonder AI (Gemini faalde)');
   }
 }
 
@@ -507,6 +513,9 @@ export class Teller {
   constructor(state) { this.state = state; }
 
   async fetch(request) {
+    const pad = new URL(request.url).pathname;
+    if (pad === '/log') return this.log(await request.json());
+    if (pad === '/dag') return this.dag(new URL(request.url).searchParams.get('d'));
     const { wie, dag, bezoeker } = await request.json();
     const vandaag = new Date().toISOString().slice(0, 10);
     const st = this.state.storage;
@@ -521,4 +530,80 @@ export class Teller {
     await st.put({ totaal: totaal + 1, ['w:' + wie]: van + 1 });
     return Response.json({ ok: true, over: dag - totaal - 1 });
   }
+
+  /* Alleen in het exemplaar "log": een vraag toevoegen aan de lijst van vandaag
+     en wat ouder is dan LOG_DAGEN wissen. */
+  async log(regel) {
+    const st = this.state.storage;
+    const sleutel = 'v:' + regel.d;
+    const lijst = (await st.get(sleutel)) || [];
+    if (lijst.length < LOG_PER_DAG) {
+      lijst.push(regel);
+      await st.put(sleutel, lijst);
+    }
+    const grens = 'v:' + brusselsDag(Date.now() - LOG_DAGEN * 86400000);
+    const oud = [...(await st.list({ prefix: 'v:' })).keys()].filter(k => k < grens);
+    if (oud.length) await st.delete(oud);
+    return Response.json({ ok: true });
+  }
+
+  async dag(d) {
+    return Response.json((await this.state.storage.get('v:' + d)) || []);
+  }
+}
+
+/* ---- het vragenlog ----
+   Wat bewaard wordt: de tekst van de vraag, het tijdstip, of In mijn buurt aan
+   stond (ja of nee, geen locatie), de uitkomst en de namen van de getoonde cafés.
+   Geen IP-adres, geen locatie. Na LOG_DAGEN dagen gewist. Elke ochtend gaat er
+   een overzicht van de vorige dag naar MELDING_AAN (zie scheduled in melding.js). */
+const LOG_DAGEN = 30;
+const LOG_PER_DAG = 1000;
+
+export function brusselsDag(ms = Date.now()) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Brussels', year: 'numeric', month: '2-digit', day: '2-digit' })
+    .format(new Date(ms));
+}
+function brusselsUur(ms = Date.now()) {
+  return new Intl.DateTimeFormat('nl-BE', { timeZone: 'Europe/Brussels', hour: '2-digit', minute: '2-digit', hour12: false })
+    .format(new Date(ms));
+}
+const logboek = env => env.TELLER.get(env.TELLER.idFromName('log'));
+
+async function logVraag(env, regel) {
+  if (!env.TELLER) return;
+  try {
+    await logboek(env).fetch('https://teller/log', {
+      method: 'POST',
+      body: JSON.stringify({ d: brusselsDag(), t: brusselsUur(), ...regel }),
+    });
+  } catch (err) {
+    console.error('vragenlog niet bereikbaar', String(err).slice(0, 200));   // het antwoord gaat gewoon door
+  }
+}
+
+/* Het overzicht van één dag (standaard gisteren) als onderwerp en tekst, of null als er niets was. */
+export async function dagoverzicht(env, dag = brusselsDag(Date.now() - 86400000)) {
+  if (!env.TELLER) return null;
+  const r = await logboek(env).fetch('https://teller/dag?d=' + dag);
+  const lijst = await r.json();
+  if (!lijst.length) return null;
+  const tellen = {};
+  for (const x of lijst) tellen[x.u] = (tellen[x.u] || 0) + 1;
+  const datum = new Date(dag + 'T12:00:00Z').toLocaleDateString('nl-BE', { weekday: 'long', day: 'numeric', month: 'long' });
+  const regels = [
+    `Vragen aan de assistent op ${datum}: ${lijst.length}`,
+    '',
+    ...Object.entries(tellen).sort((a, b) => b[1] - a[1]).map(([u, n]) => `${n}x ${u}`),
+    '',
+    '---',
+    '',
+  ];
+  for (const x of lijst) {
+    regels.push(`${x.t}  ${x.v || '(geen tekst)'}${x.b ? '  [in mijn buurt]' : ''}`);
+    regels.push(`       ${x.u}: ${x.z && x.z.length ? x.z.join(', ') : 'geen cafés'}`);
+    regels.push('');
+  }
+  regels.push(`Het vragenlog bewaart geen IP-adressen of locaties en wist alles na ${LOG_DAGEN} dagen.`);
+  return { onderwerp: `Assistent: ${lijst.length} vragen op ${datum}`, tekst: regels.join('\n').slice(0, 60000) };
 }

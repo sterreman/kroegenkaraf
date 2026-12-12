@@ -82,10 +82,30 @@ Gemini. De reden staat in Cloudflare, Workers & Pages, `kroegenkaraf`, Logs (zoe
 `gemini faalde`). Meestal is het een verkeerde sleutel, een model dat niet bestaat of
 tegoed dat niet geclaimd is.
 
+## Het vragenlog en de dagmail
+
+Elke vraag komt anoniem in een log, in hetzelfde Durable Object als de teller (exemplaar
+`log`): de tekst, het tijdstip, of In mijn buurt aan stond (ja of nee, geen locatie),
+de uitkomst en de namen van de getoonde cafés. Geen IP-adres. Na 30 dagen wordt alles
+gewist (`LOG_DAGEN` in `worker/vraag.js`).
+
+Elke ochtend om 6.00 UTC (7.00 in de winter, 8.00 in de zomer) mailt de Worker het
+overzicht van de vorige dag naar `MELDING_AAN`, hetzelfde adres als de meldingen. Waren
+er geen vragen, dan komt er geen mail. De uitkomst per vraag is een van:
+
+- `AI`: Gemini koos de cafés
+- `vangnet`: Gemini koos niets, de Worker toonde cafés die aan een deel van de vraag voldoen
+- `vroeg naar plaats`: de vraag had geen plaats en geen kenmerk
+- `niets gevonden`: geen enkel café paste
+- `zonder AI (...)`: terugval, met de reden (daglimiet, limiet bezoeker, Gemini faalde, ...)
+
+Veel `niets gevonden` of `vroeg naar plaats` voor dezelfde soort vraag: dan ontbreekt er
+iets in `STREKEN`, `EXONIEMEN` of `KENMERKEN`, of zijn de fiches in die buurt te dun.
+
 ## Privacy
 
-De Worker bewaart geen vragen en logt ze niet. Voor de tellers bewaart hij alleen een
-hash van het IP-adres met een daggebonden zout, en elke dag wordt alles gewist. De vraag
+Voor de tellers bewaart de Worker alleen een hash van het IP-adres met een daggebonden
+zout, en elke dag wordt alles gewist. Het vragenlog bewaart geen IP-adres en geen locatie. De vraag
 en de kandidaten gaan naar Google (betaalde dienst, niet gebruikt om hun modellen te
 trainen). De locatie van In mijn buurt gaat afgerond naar de Worker en niet naar Google.
 Zie de sectie Vragen aan de assistent in `privacy.html`.

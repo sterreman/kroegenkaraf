@@ -193,3 +193,6 @@ daaruit en kan geen zaak verzinnen. Harde daglimiet via het Durable Object `Tell
 `GEMINI_API_KEY`, bij een volle limiet of bij een fout toont de pagina de beste treffers
 zonder AI. De pagina `vraag.html` staat in `VAST` in `scripts/prepare_build.py`, met
 `noindex` en buiten menu en sitemap. Alles over instellen, kosten en aanpassen: `ASSISTENT.md`.
+Sinds 12 december 2026 komen de vragen anoniem in een vragenlog (Durable Object `Teller`,
+exemplaar `log`, 30 dagen, geen IP of locatie). Een cron om 6.00 UTC mailt het overzicht van
+de vorige dag naar `MELDING_AAN` (`scheduled` in `worker/melding.js`).
