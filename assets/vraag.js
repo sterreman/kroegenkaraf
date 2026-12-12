@@ -1,0 +1,92 @@
+/* De pagina /vraag: de assistent van Kroeg & Karaf (proefversie).
+   Stuurt de vraag naar /api/vraag (worker/vraag.js) en toont de gekozen cafés.
+   Je locatie wordt alleen gevraagd als je zelf op In mijn buurt drukt, en gaat
+   alleen naar onze Worker om afstanden te berekenen. */
+(function () {
+  const form = document.getElementById('vraagform');
+  const veld = document.getElementById('vraag');
+  const knop = document.getElementById('vraagknop');
+  const buurt = document.getElementById('buurtknop');
+  const status = document.getElementById('vraagstatus');
+  const uitkomst = document.getElementById('uitkomst');
+  const antwoord = document.getElementById('antwoord');
+  const lijst = document.getElementById('zaken');
+  let plek = null;
+  let bezig = false;
+
+  const esc = s => String(s || '').replace(/[&<>"]/g, c =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const zegStatus = (t, fout) => { status.textContent = t || ''; status.classList.toggle('fout', !!fout); };
+
+  buurt.addEventListener('click', () => {
+    if (plek) {
+      plek = null;
+      buurt.setAttribute('aria-pressed', 'false');
+      buurt.textContent = 'In mijn buurt';
+      zegStatus('');
+      return;
+    }
+    if (!navigator.geolocation) { zegStatus('Je browser kan je locatie niet doorgeven.', true); return; }
+    zegStatus('Even je locatie zoeken...');
+    navigator.geolocation.getCurrentPosition(p => {
+      plek = { lat: Math.round(p.coords.latitude * 1000) / 1000, lon: Math.round(p.coords.longitude * 1000) / 1000 };
+      buurt.setAttribute('aria-pressed', 'true');
+      buurt.textContent = 'In mijn buurt: aan';
+      zegStatus('Locatie aan. Typ wat je zoekt, of druk meteen op Vraag.');
+      veld.required = false;
+    }, () => zegStatus('Je locatie kon niet gebruikt worden. Noem dan een gemeente in je vraag.', true),
+    { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
+  });
+
+  document.getElementById('voorbeelden').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    veld.value = b.textContent.trim();
+    form.requestSubmit();
+  });
+
+  // Enter verstuurt, Shift+Enter maakt een nieuwe regel
+  veld.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); }
+  });
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (bezig) return;
+    const vraag = veld.value.trim();
+    if (!vraag && !plek) { zegStatus('Typ eerst een vraag, of zet In mijn buurt aan.', true); veld.focus(); return; }
+    bezig = true;
+    knop.disabled = true;
+    zegStatus('De assistent bladert door de gids...');
+    try {
+      const r = await fetch('/api/vraag', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ vraag, ...(plek || {}) }),
+      });
+      const j = await r.json().catch(() => ({ ok: false, tekst: 'Er liep iets mis. Probeer het opnieuw.' }));
+      if (!j.ok) { zegStatus(j.tekst || 'Er liep iets mis. Probeer het opnieuw.', true); return; }
+      zegStatus('');
+      toon(j);
+    } catch {
+      zegStatus('Geen verbinding met de gids. Probeer het opnieuw.', true);
+    } finally {
+      bezig = false;
+      knop.disabled = false;
+    }
+  });
+
+  function toon(j) {
+    antwoord.textContent = j.antwoord || '';
+    uitkomst.classList.toggle('terugval', !!j.terugval);
+    lijst.innerHTML = (j.zaken || []).map(z => {
+      const meta = [z.g, z.t, typeof z.km === 'number' ? z.km.toLocaleString('nl-BE') + ' km' : '']
+        .filter(Boolean).map(esc).join(' · ');
+      return `<li><a class="vraagnaam" href="/${esc(z.u)}/">${esc(z.n)}</a>`
+        + `<span class="vraagmeta">${meta}</span>`
+        + (z.waarom ? `<p class="vraagwaarom">${esc(z.waarom)}</p>` : '') + '</li>';
+    }).join('');
+    uitkomst.hidden = false;
+    uitkomst.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+})();

@@ -15,6 +15,23 @@
   // Tegen bestoken: per bezoeker 4 en voor iedereen samen 30 inzendingen per minuut.
   "ratelimits": [
     { "name": "PER_IP", "namespace_id": "1001", "simple": { "limit": 4, "period": 60 } },
-    { "name": "SAMEN", "namespace_id": "1002", "simple": { "limit": 30, "period": 60 } }
-  ]
+    { "name": "SAMEN", "namespace_id": "1002", "simple": { "limit": 30, "period": 60 } },
+    // De assistent (/api/vraag): per bezoeker hoogstens 6 vragen per minuut.
+    { "name": "VRAAG_IP", "namespace_id": "1003", "simple": { "limit": 6, "period": 60 } }
+  ],
+  // De assistent: een harde daglimiet, bijgehouden in een Durable Object (worker/vraag.js).
+  // Cloudflare maakt het zelf aan bij de eerste deploy; niets in te stellen.
+  "durable_objects": {
+    "bindings": [{ "name": "TELLER", "class_name": "Teller" }]
+  },
+  "migrations": [{ "tag": "assistent-v1", "new_sqlite_classes": ["Teller"] }],
+  // Instellingen van de assistent. De sleutel zelf is een secret: GEMINI_API_KEY (zie ASSISTENT.md).
+  // Alleen vragen die echt naar Gemini gaan tellen mee. Is de limiet op, dan toont /vraag
+  // de beste treffers uit de gids zonder AI.
+  "vars": {
+    "GEMINI_MODEL": "gemini-3.6-flash",
+    "GEMINI_DENKEN": "low",
+    "VRAGEN_PER_DAG": "50",
+    "VRAGEN_PER_BEZOEKER": "10"
+  }
 }

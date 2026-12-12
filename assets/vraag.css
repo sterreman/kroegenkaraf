@@ -1,0 +1,42 @@
+/* De pagina /vraag (de assistent). Bouwt verder op cafe.css: dezelfde kleuren,
+   letters en formulierstijl (.kkform, .meldknop, .meldnoot). */
+
+.proef{display:inline-block;margin:6px 0 0;padding:3px 9px;border:1.5px solid var(--roest-licht);
+ font-family:var(--kop);font-weight:700;font-stretch:85%;font-size:13px;letter-spacing:.08em;
+ text-transform:uppercase;color:var(--roest-licht)}
+
+.vraagform{margin:28px 0 0}
+.vraaglabel{display:block;margin:0 0 6px;font-family:var(--kop);font-weight:700;font-stretch:90%;font-size:17px}
+.vraagform textarea{display:block;width:100%;min-height:3.4em;padding:12px 14px;border:1.5px solid var(--inkt);
+ background:#fff;color:var(--inkt);font:inherit;font-size:18px;resize:vertical}
+.vraagknoppen{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.vraagknoppen .meldknop{margin-top:0;min-width:120px}
+.buurtknop{padding:10px 16px;border:1.5px solid var(--lijn);background:var(--papier);color:var(--inkt);cursor:pointer;
+ font-family:var(--kop);font-weight:700;font-stretch:90%;font-size:15px}
+.buurtknop:hover{border-color:var(--roest-tekst);color:var(--roest-tekst)}
+.buurtknop[aria-pressed="true"]{border-color:var(--roest);background:var(--creme);color:var(--roest-tekst)}
+.vraagstatus{margin:10px 0 0;font-size:15.5px;color:var(--inkt2)}
+.vraagstatus:empty{display:none}
+.vraagstatus.fout{color:var(--roest-tekst)}
+
+.voorbeelden{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0}
+.voorbeeldkop{flex:0 0 100%;margin:0;font-family:var(--kop);font-stretch:90%;font-size:14px;color:var(--inkt3);
+ text-transform:uppercase;letter-spacing:.06em}
+.voorbeelden button{padding:7px 12px;border:1px solid var(--lijn);background:var(--papier2);color:var(--inkt);
+ cursor:pointer;font-family:var(--lees);font-size:15.5px;text-align:left}
+.voorbeelden button:hover{border-color:var(--roest-tekst);color:var(--roest-tekst)}
+
+.vraaguitkomst{margin:30px 0 0;padding:20px 0 0;border-top:3px solid var(--marine)}
+.vraagantwoord{margin:0;font-size:18.5px}
+.vraaguitkomst.terugval .vraagantwoord{color:var(--inkt2);font-style:italic}
+.vraagzaken{list-style:none;margin:16px 0 0;padding:0;counter-reset:z}
+.vraagzaken li{position:relative;padding:14px 0 14px 44px;border-bottom:1px solid var(--lijn);counter-increment:z}
+.vraagzaken li::before{content:counter(z);position:absolute;left:0;top:13px;width:30px;height:30px;
+ display:flex;align-items:center;justify-content:center;background:var(--marine);color:var(--creme);
+ font-family:var(--kop);font-weight:700;font-size:15px}
+.vraagnaam{font-family:var(--kop);font-weight:800;font-stretch:90%;font-size:21px;line-height:1.2;
+ color:var(--inkt);text-decoration:none;border-bottom:2px solid var(--roest)}
+.vraagnaam:hover{color:var(--roest-tekst)}
+.vraagmeta{display:block;margin-top:4px;font-family:var(--kop);font-stretch:90%;font-size:14.5px;color:var(--inkt3)}
+.vraagwaarom{margin:6px 0 0}
+.vraagnoot{margin-top:28px}
