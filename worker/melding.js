@@ -36,7 +36,7 @@
    - een verborgen veld dat mensen niet invullen, een minimale
    invultijd, alleen meldingen vanaf de eigen site, en vaste lengtes. */
 import { EmailMessage } from 'cloudflare:email';
-import { vraag } from './vraag.js';
+import { vraag, dagoverzicht } from './vraag.js';
 
 // De teller van de assistent (Durable Object) moet uit het hoofdbestand komen.
 export { Teller } from './vraag.js';
@@ -73,6 +73,17 @@ export default {
       return url.pathname === '/api/melding' ? melding(request, env) : foto(request, env);
     }
     return env.ASSETS.fetch(request);
+  },
+
+  // Elke ochtend (triggers in wrangler.jsonc): de vragen aan de assistent van gisteren per mail.
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil((async () => {
+      if (!env.MELDING_AAN || !env.MELDER) return;
+      const o = await dagoverzicht(env);
+      if (!o) return;   // geen vragen: geen mail
+      await env.MELDER.send(new EmailMessage(VAN, env.MELDING_AAN,
+        mime({ van: VAN, aan: env.MELDING_AAN, onderwerp: o.onderwerp, tekst: o.tekst })));
+    })().catch(err => console.error('dagoverzicht mislukt', String(err).slice(0, 300))));
   },
 };
 
@@ -334,7 +345,12 @@ async function upload(token, meta, bestand) {
 
 /* Een kale mail: platte tekst in UTF-8, onderwerp volgens RFC 2047. */
 function mime({ van, aan, antwoordAan, onderwerp, tekst }) {
-  const b64 = s => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+  const b64 = s => {
+    const bytes = new TextEncoder().encode(s);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode(...bytes.subarray(i, i + 8192));
+    return btoa(bin);
+  };
   const regels = b64(tekst).match(/.{1,76}/g) || [];
   const kop = [
     `From: "Kroeg & Karaf" <${van}>`,
