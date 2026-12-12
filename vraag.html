@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#132738">
+<title>Vraag het de gids | Kroeg &amp; Karaf</title>
+<meta name="description" content="Beschrijf waar je zin in hebt en de assistent van Kroeg &amp; Karaf kiest een paar cafés uit de gids.">
+<!-- Proefversie: nog niet in zoekmachines, niet in het menu en niet in de sitemap. -->
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://kroegenkaraf.be/vraag">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/assets/site.webmanifest">
+<script src="/assets/sw-registreer.js" defer></script>
+<meta name="apple-mobile-web-app-title" content="Kroeg &amp; Karaf">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<link rel="stylesheet" href="/assets/cafe.css?v=balk-20261128">
+<link rel="stylesheet" href="/assets/vraag.css?v=20261212">
+<script src="/assets/vraag.js?v=20261212" defer></script>
+</head>
+<body class="cafepagina tekstpagina">
+<a class="naarinhoud" href="#inhoud">Naar de inhoud</a>
+<header class="balk">
+ <div class="wrap">
+  <a class="merk" href="/"><img src="/assets/logo.png" alt="Kroeg &amp; Karaf, naar de startpagina" width="760" height="575"></a>
+  <p class="merkzin">Voor schoon volk en dorstige zielen</p>
+  <nav class="hoofdnav" aria-label="Kroeg &amp; Karaf"><a href="/oppad">Op pad</a><a href="/lijst">Alle cafés</a><a href="/kaart">Kaart</a><a href="/gemeenten">Gemeenten</a><a href="/afspreken">Afspreken</a></nav>
+ </div>
+</header>
+
+<main id="inhoud">
+ <div class="kop">
+  <div class="wrap">
+   <p class="proef">Proefversie</p>
+   <h1>Vraag het de gids</h1>
+   <p class="ondertitel">Zeg waar je zin in hebt. De assistent kiest een paar cafés uit de gids.</p>
+  </div>
+ </div>
+
+ <div class="wrap leeskolom">
+  <form class="kkform vraagform" id="vraagform" action="/api/vraag" method="post">
+   <label for="vraag" class="vraaglabel">Je vraag</label>
+   <textarea id="vraag" name="vraag" rows="2" maxlength="300" required
+     placeholder="Bijvoorbeeld: een bruin café met biljart in Gent"></textarea>
+   <div class="vraagknoppen">
+    <button type="submit" class="meldknop" id="vraagknop">Vraag</button>
+    <button type="button" class="buurtknop" id="buurtknop" aria-pressed="false">In mijn buurt</button>
+   </div>
+   <p class="vraagstatus" id="vraagstatus" role="status"></p>
+  </form>
+
+  <div class="voorbeelden" id="voorbeelden">
+   <p class="voorbeeldkop">Of probeer</p>
+   <button type="button">Een bruin café met biljart in Gent</button>
+   <button type="button">Een terras aan het water in Limburg</button>
+   <button type="button">Waar drink ik een trappist rond Chimay?</button>
+   <button type="button">Een dorpscafé na een fietstocht in het Pajottenland</button>
+   <button type="button">Speciaalbier aan zee</button>
+  </div>
+
+  <section class="vraaguitkomst" id="uitkomst" aria-live="polite" hidden>
+   <p class="vraagantwoord" id="antwoord"></p>
+   <ol class="vraagzaken" id="zaken"></ol>
+  </section>
+
+  <p class="meldnoot vraagnoot">De assistent kiest alleen uit de cafés in de gids, maar kan zich vergissen. Kijk voor je vertrekt even op de pagina van het café of bij de zaak zelf. Je vraag gaat naar Google Gemini; Kroeg &amp; Karaf bewaart ze niet. Meer in de <a href="/privacy#vraag">privacyverklaring</a>.</p>
+ </div>
+</main>
+
+<footer class="voet">
+ <div class="wrap">
+  <nav aria-label="Onderaan"><a href="/">Start</a><a href="/oppad">Op pad</a><a href="/lijst">Alle cafés</a><a href="/kaart">Kaart</a><a href="/afspreken">Afspreken</a><a href="/gemeenten">Gemeenten</a><a href="/over">Over</a><a href="/privacy">Privacy</a></nav>
+  <p>Kroeg &amp; Karaf, de gids voor schoon volk en dorstige zielen</p>
+ </div>
+</footer>
+</body>
+</html>

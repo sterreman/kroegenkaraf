@@ -183,3 +183,13 @@ Een zaak die nog moet openen (of na een sluiting heropent) staat op Te checken m
 - Een Gesloten zaak met nog een Opent-regel geeft een LET OP en wordt genegeerd.
 - Zelfde regel op drie plaatsen: `opening()` in `scripts/cafepaginas.py`, `openingInfo()` in
   `assets/gemeen.js` en `binnenkortPool()` in `assets/start.js`.
+
+## De assistent op /vraag (12 december 2026, proefversie)
+
+`/api/vraag` loopt langs `worker/vraag.js` (ingehaakt in `worker/melding.js`). Een eigen
+voorselectie uit `data/zaken.json` geeft hoogstens 30 geverifieerde kandidaten; Gemini kiest
+daaruit en kan geen zaak verzinnen. Harde daglimiet via het Durable Object `Teller`
+(`VRAGEN_PER_DAG`, `VRAGEN_PER_BEZOEKER` in `wrangler.jsonc`). Zonder secret
+`GEMINI_API_KEY`, bij een volle limiet of bij een fout toont de pagina de beste treffers
+zonder AI. De pagina `vraag.html` staat in `VAST` in `scripts/prepare_build.py`, met
+`noindex` en buiten menu en sitemap. Alles over instellen, kosten en aanpassen: `ASSISTENT.md`.

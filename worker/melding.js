@@ -36,6 +36,10 @@
    - een verborgen veld dat mensen niet invullen, een minimale
    invultijd, alleen meldingen vanaf de eigen site, en vaste lengtes. */
 import { EmailMessage } from 'cloudflare:email';
+import { vraag } from './vraag.js';
+
+// De teller van de assistent (Durable Object) moet uit het hoofdbestand komen.
+export { Teller } from './vraag.js';
 
 const VAN = 'meldingen@kroegenkaraf.be';
 const CONTACT = 'info@kroegenkaraf.be';
@@ -59,6 +63,8 @@ const FOTOS_PER_DAG = 30;
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    // De assistent op /vraag: zie worker/vraag.js (eigen limieten).
+    if (url.pathname === '/api/vraag') return vraag(request, env);
     if (url.pathname === '/api/melding' || url.pathname === '/api/foto') {
       if (request.method !== 'POST') return antwoord(request, 405, 'Alleen versturen via het formulier.');
       if (!(await binnenLimiet(request, env))) {
