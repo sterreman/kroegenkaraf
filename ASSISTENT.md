@@ -123,3 +123,14 @@ Zie de sectie Vragen aan de assistent in `privacy.html`.
 Als de antwoorden goed genoeg zijn: de `noindex` uit `vraag.html` halen, de pagina in de
 sitemap zetten (`scripts/cafepaginas.py`) en een ingang maken op de startpagina en in het
 menu.
+
+## Een vraag doorgeven vanaf de startpagina
+
+Het vraagvak op de startpagina stuurt de bezoeker naar `/vraag` zonder de vraag in de link te zetten. Het zet ze in `sessionStorage` en gaat dan naar de pagina:
+
+```js
+sessionStorage.setItem('kk-vraag', JSON.stringify({ v: tekst, t: Date.now() }));
+location.href = '/vraag';
+```
+
+`assets/vraag.js` leest dat één keer, wist het meteen en stelt de vraag alleen als ze minder dan een minuut oud is. De vraag gaat naar `/api/vraag` met `bron: 'start'`; de Worker bewaart dat in het vragenlog als `h: 'start'` en het dagoverzicht telt die vragen apart. Een link als `/vraag?q=...` bestaat bewust niet.
