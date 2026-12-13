@@ -102,6 +102,14 @@ er geen vragen, dan komt er geen mail. De uitkomst per vraag is een van:
 Veel `niets gevonden` of `vroeg naar plaats` voor dezelfde soort vraag: dan ontbreekt er
 iets in `STREKEN`, `EXONIEMEN` of `KENMERKEN`, of zijn de fiches in die buurt te dun.
 
+## Delen
+
+Na een antwoord met cafés verschijnt de knop **Delen** (`assets/delen.js`, ook gebruikt op
+/afspreken). Het antwoord zit dan als momentopname in het log (`s:<id>`, 30 dagen) en de
+link `kroegenkaraf.be/vraag?d=<id>` toont precies dat antwoord, zonder nieuwe vraag aan
+Gemini. Afstanden van In mijn buurt worden niet mee bewaard. De Worker zet de vraag in de
+titel en de linkvoorvertoning (`vraagPagina`, daarom staat `/vraag` in `run_worker_first`).
+
 ## Privacy
 
 Voor de tellers bewaart de Worker alleen een hash van het IP-adres met een daggebonden

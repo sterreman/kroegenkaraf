@@ -40,3 +40,7 @@
 .vraagmeta{display:block;margin-top:4px;font-family:var(--kop);font-stretch:90%;font-size:14.5px;color:var(--inkt3)}
 .vraagwaarom{margin:6px 0 0}
 .vraagnoot{margin-top:28px}
+.vraaggedeeld{margin:0 0 10px;font-family:var(--kop);font-stretch:90%;font-size:14.5px;color:var(--roest-tekst);
+ text-transform:uppercase;letter-spacing:.05em}
+.vraaggedeeld[hidden]{display:none}
+#vraagdeel[hidden]{display:none}

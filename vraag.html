@@ -9,6 +9,16 @@
 <!-- Proefversie: nog niet in zoekmachines, niet in het menu en niet in de sitemap. -->
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://kroegenkaraf.be/vraag">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kroeg &amp; Karaf">
+<meta property="og:title" content="Vraag het de gids | Kroeg &amp; Karaf">
+<meta property="og:description" content="Zeg waar je zin in hebt en de assistent van Kroeg &amp; Karaf kiest een paar cafés uit de gids.">
+<meta property="og:url" content="https://kroegenkaraf.be/vraag">
+<meta property="og:image" content="https://kroegenkaraf.be/assets/deel-start.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Kroeg &amp; Karaf: Waar gaan we ene drinken? De onafhankelijke gids voor Belgische cafés">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -17,8 +27,10 @@
 <meta name="apple-mobile-web-app-title" content="Kroeg &amp; Karaf">
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
 <link rel="stylesheet" href="/assets/cafe.css?v=balk-20261128">
-<link rel="stylesheet" href="/assets/vraag.css?v=20261212">
-<script src="/assets/vraag.js?v=20261212" defer></script>
+<link rel="stylesheet" href="/assets/vraag.css?v=20261213">
+<link rel="stylesheet" href="/assets/delen.css?v=20261213">
+<script src="/assets/delen.js?v=20261213" defer></script>
+<script src="/assets/vraag.js?v=20261213" defer></script>
 </head>
 <body class="cafepagina tekstpagina">
 <a class="naarinhoud" href="#inhoud">Naar de inhoud</a>
@@ -61,8 +73,10 @@
   </div>
 
   <section class="vraaguitkomst" id="uitkomst" aria-live="polite" hidden>
+   <p class="vraaggedeeld" id="gedeeld" hidden></p>
    <p class="vraagantwoord" id="antwoord"></p>
    <ol class="vraagzaken" id="zaken"></ol>
+   <div id="vraagdeel"></div>
   </section>
 
   <p class="meldnoot vraagnoot">De assistent kiest alleen uit de cafés in de gids, maar kan zich vergissen. Kijk voor je vertrekt even op de pagina van het café of bij de zaak zelf. Je vraag gaat naar Google Gemini. We bewaren ze anoniem, zonder IP-adres of locatie, om de gids te verbeteren, en wissen ze na 30 dagen. Meer in de <a href="/privacy#vraag">privacyverklaring</a>.</p>

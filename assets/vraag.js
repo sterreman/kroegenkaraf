@@ -11,8 +11,11 @@
   const uitkomst = document.getElementById('uitkomst');
   const antwoord = document.getElementById('antwoord');
   const lijst = document.getElementById('zaken');
+  const gedeeldRegel = document.getElementById('gedeeld');
+  const deelvak = document.getElementById('vraagdeel');
   let plek = null;
   let bezig = false;
+  let laatste = null;   // de vraag en het antwoord die nu op het scherm staan, om te delen
 
   const esc = s => String(s || '').replace(/[&<>"]/g, c =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -67,7 +70,7 @@
       const j = await r.json().catch(() => ({ ok: false, tekst: 'Er liep iets mis. Probeer het opnieuw.' }));
       if (!j.ok) { zegStatus(j.tekst || 'Er liep iets mis. Probeer het opnieuw.', true); return; }
       zegStatus('');
-      toon(j);
+      toon(j, vraag);
     } catch {
       zegStatus('Geen verbinding met de gids. Probeer het opnieuw.', true);
     } finally {
@@ -76,7 +79,12 @@
     }
   });
 
-  function toon(j) {
+  function toon(j, vraag) {
+    gedeeldRegel.hidden = !j.gedeeld;
+    if (j.gedeeld) {
+      const datum = j.d ? new Date(j.d + 'T12:00:00').toLocaleDateString('nl-BE', { day: 'numeric', month: 'long' }) : '';
+      gedeeldRegel.textContent = `Gedeeld antwoord${datum ? ' van ' + datum : ''}. Stel gerust zelf een vraag.`;
+    }
     antwoord.textContent = j.antwoord || '';
     uitkomst.classList.toggle('terugval', !!j.terugval);
     lijst.innerHTML = (j.zaken || []).map(z => {
@@ -87,6 +95,37 @@
         + (z.waarom ? `<p class="vraagwaarom">${esc(z.waarom)}</p>` : '') + '</li>';
     }).join('');
     uitkomst.hidden = false;
-    uitkomst.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    // Delen: de link toont precies dit antwoord, zonder een nieuwe vraag aan de assistent.
+    const id = j.deel || j.id;
+    laatste = id && (j.zaken || []).length ? { id, vraag, zaken: j.zaken } : null;
+    try {
+      history.replaceState(null, '', laatste ? '/vraag?d=' + laatste.id : '/vraag');
+    } catch (e) { /* niet erg */ }
+    deelvak.hidden = !laatste;
+    if (laatste && window.kkDelen) kkDelen(deelvak, deelGegevens);
+    if (!j.gedeeld) uitkomst.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function deelGegevens() {
+    const namen = laatste.zaken.slice(0, 3).map(z => z.n);
+    const lijstje = namen.length > 1 ? namen.slice(0, -1).join(', ') + ' en ' + namen[namen.length - 1] : namen[0];
+    return {
+      tekst: (laatste.vraag ? `\u201c${laatste.vraag}\u201d: ` : '') + `Kroeg & Karaf raadt ${lijstje} aan.`,
+      url: 'https://kroegenkaraf.be/vraag?d=' + laatste.id,
+      onderwerp: laatste.vraag || 'Een tip van Kroeg & Karaf',
+    };
+  }
+
+  // Een gedeelde link (/vraag?d=...): het bewaarde antwoord tonen.
+  const id = new URLSearchParams(location.search).get('d');
+  if (id) {
+    fetch('/api/vraag?d=' + encodeURIComponent(id), { headers: { Accept: 'application/json' } })
+      .then(r => r.json())
+      .then(j => {
+        if (!j.ok) { zegStatus(j.tekst || 'Deze gedeelde link werkt niet meer.', true); return; }
+        veld.value = j.v || '';
+        toon({ ...j, id }, j.v || '');
+      })
+      .catch(() => zegStatus('Het gedeelde antwoord kon niet geladen worden.', true));
   }
 })();
