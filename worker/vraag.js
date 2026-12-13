@@ -434,6 +434,8 @@ export async function vraag(request, env) {
   let invoer;
   try { invoer = await request.json(); } catch { return json(400, { ok: false, tekst: 'De vraag kwam niet goed door.' }); }
   const tekst = String(invoer?.vraag || '').replace(/\s+/g, ' ').trim().slice(0, MAX_VRAAG);
+  // Waar de vraag vandaan kwam: alleen 'start' (het vraagvak op de startpagina) telt, de rest is /vraag zelf.
+  const bron = invoer?.bron === 'start' ? 'start' : '';
   const lat = Number(invoer?.lat), lon = Number(invoer?.lon);
   const plek = Number.isFinite(lat) && Number.isFinite(lon) && lat > 49 && lat < 52 && lon > 2 && lon < 7
     ? { lat, lon } : {};
@@ -452,7 +454,7 @@ export async function vraag(request, env) {
       antwoord: obj.antwoord, terugval: !!obj.terugval,
       zaken: obj.zaken.map(({ km: _km, ...z }) => z),
     } : null;
-    const id = await logVraag(env, { v: tekst, b: !!plek.lat, u: uitkomst, z: (obj.zaken || []).map(x => x.n) }, deel);
+    const id = await logVraag(env, { v: tekst, b: !!plek.lat, ...(bron ? { h: bron } : {}), u: uitkomst, z: (obj.zaken || []).map(x => x.n) }, deel);
     return json(200, id ? { ...obj, deel: id } : obj);
   };
   if (sel.vraagPlaats) {
@@ -660,8 +662,10 @@ export async function dagoverzicht(env, dag = brusselsDag(Date.now() - 86400000)
   const tellen = {};
   for (const x of lijst) tellen[x.u] = (tellen[x.u] || 0) + 1;
   const datum = new Date(dag + 'T12:00:00Z').toLocaleDateString('nl-BE', { weekday: 'long', day: 'numeric', month: 'long' });
+  const vanStart = lijst.filter(x => x.h === 'start').length;
   const regels = [
     `Vragen aan de assistent op ${datum}: ${lijst.length}`,
+    ...(vanStart ? [`Via het vraagvak op de startpagina: ${vanStart}`] : []),
     '',
     ...Object.entries(tellen).sort((a, b) => b[1] - a[1]).map(([u, n]) => `${n}x ${u}`),
     '',
@@ -669,7 +673,7 @@ export async function dagoverzicht(env, dag = brusselsDag(Date.now() - 86400000)
     '',
   ];
   for (const x of lijst) {
-    regels.push(`${x.t}  ${x.v || '(geen tekst)'}${x.b ? '  [in mijn buurt]' : ''}`);
+    regels.push(`${x.t}  ${x.v || '(geen tekst)'}${x.b ? '  [in mijn buurt]' : ''}${x.h === 'start' ? '  [startpagina]' : ''}`);
     regels.push(`       ${x.u}: ${x.z && x.z.length ? x.z.join(', ') : 'geen cafés'}`);
     regels.push('');
   }
