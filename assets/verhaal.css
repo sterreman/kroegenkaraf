@@ -2,7 +2,7 @@
    met een overzicht om te kiezen, genummerde hoofdstukken en een praktisch blok. */
 
 .verhaalpagina .kop .rubriek{margin:0 0 10px;display:flex;align-items:center;gap:10px;font-family:var(--kop);
- font-weight:700;font-stretch:85%;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--creme2)}
+ font-weight:700;font-stretch:85%;font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--creme2)}
 .verhaalpagina .kop .rubriek::before{content:"";width:22px;height:2px;background:var(--roest-licht)}
 
 /* het overzicht: vijf regels om je zondag te kiezen */
@@ -30,7 +30,7 @@
 /* praktisch: een kaartje met vaste labels */
 .praktisch{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 18px;margin:18px 0 8px;
  padding:16px 18px;background:var(--papier2);border-left:3px solid var(--roest)}
-.praktisch dt{font-family:var(--kop);font-weight:700;font-stretch:85%;font-size:13px;letter-spacing:.06em;
+.praktisch dt{font-family:var(--kop);font-weight:700;font-stretch:85%;font-size:14px;letter-spacing:.06em;
  text-transform:uppercase;color:var(--inkt3);padding-top:3px}
 .praktisch dd{margin:0;font-size:16px;line-height:1.45;color:var(--inkt2)}
 
@@ -40,7 +40,7 @@
  padding:9px 14px;border:0;border-radius:2px;background:var(--roest);color:#fff}
 .luisterknop:hover,.luisterknop:focus-visible{filter:brightness(1.1)}
 .leeskolom a.luisterknop,.leeskolom a.luisterknop:visited{color:#fff;text-decoration:none}
-.luisteruitleg{margin:8px 0 0;font-size:13px;line-height:1.4;color:var(--inkt3)}
+.luisteruitleg{margin:8px 0 0;font-size:14px;line-height:1.4;color:var(--inkt3)}
 .luisterspeler{display:block;border:0;border-radius:12px;min-height:152px}
 
 .leeskolom .verantwoording{font-size:15px;color:var(--inkt3);font-style:italic}
@@ -57,7 +57,7 @@
 .foto picture,.foto img{display:block;width:100%;height:auto}
 .foto img{background:var(--papier2);aspect-ratio:3/2;object-fit:cover}
 .foto figcaption{margin-top:8px;font-size:15px;line-height:1.4;color:var(--inkt2)}
-.foto .bron{display:block;margin-top:2px;font-family:var(--kop);font-stretch:92%;font-size:12.5px;color:var(--inkt3)}
+.foto .bron{display:block;margin-top:2px;font-family:var(--kop);font-stretch:92%;font-size:14px;color:var(--inkt3)}
 .foto .bron a{color:inherit;text-underline-offset:2px}
 .leeskolom h2+.foto{margin-top:10px}
 .heldwrap{padding-top:clamp(18px,3vw,32px)}
@@ -90,7 +90,7 @@
 #verhaalkaart .leaflet-tile-pane{filter:grayscale(.65) sepia(.12) brightness(1.02) contrast(.95)}
 #verhaalkaart.leaflet-container{font-family:var(--kop);font-size:14px}
 .haltepin{display:flex;align-items:center;justify-content:center;background:var(--roest,#cf4521);color:#fff;
- border:2px solid #fff;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.35);font-family:var(--kop);font-weight:800;font-size:13px}
+ border:2px solid #fff;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.35);font-family:var(--kop);font-weight:800;font-size:14px}
 .haltepin.dicht{background:#8a939c}
 .haltekaart .uitleg{margin-top:8px;font-size:15px;color:var(--inkt3)}
 @media(max-width:760px){#verhaalkaart{height:440px}}
@@ -112,21 +112,21 @@
 
 /* inhoudsopgave met ankerlinks */
 .inhoud{margin:18px 0 8px;padding:12px 16px;border-left:3px solid var(--roest);background:var(--papier2)}
-.inhoud p{margin:0 0 6px;font-family:var(--kop);font-weight:700;font-stretch:85%;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--inkt3)}
+.inhoud p{margin:0 0 6px;font-family:var(--kop);font-weight:700;font-stretch:85%;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--inkt3)}
 .inhoud ol{margin:0;padding-left:1.3em}
 .inhoud li{margin:2px 0;font-size:16px}
 
 /* een foto die nog ontbreekt: een nette lege plek met wat er moet komen */
 .fotoplaats{margin:22px 0 24px;padding:22px 18px;border:1.5px dashed var(--lijn);background:var(--papier2);text-align:center}
 .fotoplaats p{margin:0;font-size:15px;line-height:1.45;color:var(--inkt3)}
-.fotoplaats strong{display:block;margin-bottom:4px;font-family:var(--kop);font-stretch:85%;letter-spacing:.06em;text-transform:uppercase;font-size:13px}
+.fotoplaats strong{display:block;margin-bottom:4px;font-family:var(--kop);font-stretch:85%;letter-spacing:.06em;text-transform:uppercase;font-size:14px}
 
 /* overzichtstabel van speelplekken, op de gsm als kaartjes onder elkaar */
 .speeltabel{width:100%;border-collapse:collapse;margin:14px 0 10px;font-size:15.5px;line-height:1.4}
-.speeltabel th{text-align:left;font-family:var(--kop);font-weight:700;font-stretch:85%;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--inkt3);border-bottom:2px solid var(--inkt);padding:6px 8px 6px 0}
+.speeltabel th{text-align:left;font-family:var(--kop);font-weight:700;font-stretch:85%;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--inkt3);border-bottom:2px solid var(--inkt);padding:6px 8px 6px 0}
 .speeltabel td{border-bottom:1px solid var(--lijn);padding:9px 8px 9px 0;vertical-align:top}
 .speeltabel td:first-child{font-weight:700}
-.toegang{display:inline-block;padding:1px 7px;font-family:var(--kop);font-weight:700;font-stretch:88%;font-size:13px;white-space:nowrap}
+.toegang{display:inline-block;padding:1px 7px;font-family:var(--kop);font-weight:700;font-stretch:88%;font-size:14px;white-space:nowrap}
 .toegang.vrij{background:#dfe9d6;color:#2f4a1f}
 .toegang.bellen{background:#f6e2c4;color:#6b3f08}
 .toegang.groep{background:#ecd7d0;color:#7a2a14}
@@ -137,3 +137,7 @@
   .speeltabel td{display:block;border:0;padding:1px 0}
 }
 .speeltabel .tabelkop{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* raakvlakken van minstens 44 px in de inhoudsopgave */
+.inhoud li{margin:0}
+.inhoud li a{display:inline-flex;align-items:center;min-height:44px}

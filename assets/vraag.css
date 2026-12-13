@@ -2,7 +2,7 @@
    letters en formulierstijl (.kkform, .meldknop, .meldnoot). */
 
 .proef{display:inline-block;margin:6px 0 0;padding:3px 9px;border:1.5px solid var(--roest-licht);
- font-family:var(--kop);font-weight:700;font-stretch:85%;font-size:13px;letter-spacing:.08em;
+ font-family:var(--kop);font-weight:700;font-stretch:85%;font-size:14px;letter-spacing:.08em;
  text-transform:uppercase;color:var(--roest-licht)}
 
 .vraagform{margin:28px 0 0}

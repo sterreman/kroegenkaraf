@@ -12,7 +12,7 @@
 .startbalk{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap}
 .startkop .merk{display:block;line-height:0}
 .startkop .merk img{display:block;height:64px;width:auto}
-.merkzin{margin:0;font-family:var(--kop);font-stretch:85%;font-weight:600;font-size:13px;letter-spacing:.1em;
+.merkzin{margin:0;font-family:var(--kop);font-stretch:85%;font-weight:600;font-size:14px;letter-spacing:.1em;
  text-transform:uppercase;color:var(--creme2)}
 .kopknoppen{margin-left:auto;display:flex;flex-wrap:wrap;gap:0 6px}
 .kopknoppen a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;color:var(--creme);text-decoration:none;
@@ -135,7 +135,7 @@
    roestkleurige streep bovenaan, de tegenhanger van de marine Laatste ronde. */
 .pasopen{margin:0 0 40px;border-top:4px solid var(--roest);padding-top:12px}
 .pasopenlijst{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 26px}
-.pasdatum{display:block;margin-bottom:6px;font-family:var(--kop);font-stretch:85%;font-weight:600;font-size:13px;
+.pasdatum{display:block;margin-bottom:6px;font-family:var(--kop);font-stretch:85%;font-weight:600;font-size:14px;
  letter-spacing:.08em;text-transform:uppercase;color:var(--inkt3)}
 .pasdatum b{font-weight:800;color:var(--roest-tekst)}
 .pasopenlijst .caferede{-webkit-line-clamp:3;line-clamp:3}
@@ -153,7 +153,7 @@
  background:var(--marine);color:var(--creme)}
 .ronde>*{grid-column:1}
 .rkop{display:flex;align-items:center;gap:10px;font-family:var(--kop);font-weight:700;font-stretch:85%;
- font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--creme2)}
+ font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--creme2)}
 .rkop::before{content:"";width:22px;height:2px;background:var(--roest-licht)}
 .rfoto{grid-column:2;grid-row:1 / span 3;width:72px;height:72px;object-fit:cover;filter:grayscale(1) contrast(1.05)}
 .rnaam{margin:6px 0 0;font-family:var(--kop);font-weight:800;font-stretch:72%;font-size:28px;line-height:1.02}
@@ -219,7 +219,7 @@
   .startkop .wrap{padding-bottom:16px}
   .startkop .merk img{height:48px}
   .startbalk{gap:0 12px}
-  .merkzin{font-size:12px;letter-spacing:.08em}
+  .merkzin{font-size:14px;letter-spacing:.08em}
   .kopknoppen{margin-left:-6px;width:calc(100% + 12px);justify-content:space-between}
   .startkop h1{font-size:clamp(30px,8.4vw,38px)}
   .intro{font-size:17px}
@@ -248,3 +248,6 @@
   .cafekaart a{padding:12px 2px 14px 0}
   .cafenaam{font-size:23px}
 }
+
+/* raakvlakken van minstens 44 px voor de tekstlinks onder de blokken */
+.cafevoet a,.op-alle a,.provvoet a{display:inline-flex;align-items:center;min-height:44px;padding:0}
