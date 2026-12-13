@@ -10,7 +10,7 @@
    - /api/*, POST en andere domeinen (kaarttegels) blijven buiten schot.
 
    Een nieuwe versie uitrollen: verhoog VERSIE. Oude caches worden dan opgeruimd. */
-const VERSIE = 'kk-20261128';
+const VERSIE = 'kk-20261213';
 const VAST = VERSIE + '-vast';
 const PAGINAS = VERSIE + '-paginas';
 const BESTANDEN = VERSIE + '-bestanden';

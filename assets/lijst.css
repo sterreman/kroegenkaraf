@@ -67,14 +67,14 @@ button{font:inherit;color:inherit}
 .balk .merk{display:block;line-height:0}
 .balk .merk img{display:block;height:64px;width:auto}
 .balk :focus-visible{outline-color:var(--creme)}
-.merkzin{margin:0;font-family:var(--kop);font-stretch:85%;font-weight:600;font-size:13px;letter-spacing:.1em;
+.merkzin{margin:0;font-family:var(--kop);font-stretch:85%;font-weight:600;font-size:14px;letter-spacing:.1em;
  text-transform:uppercase;color:var(--creme2)}
 .hoofdnav{margin-left:auto;display:flex;flex-wrap:wrap;gap:0 6px}
 .hoofdnav a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;color:var(--creme);text-decoration:none;
  font-family:var(--kop);font-stretch:85%;font-weight:700;font-size:16px;border-bottom:3px solid transparent}
 .hoofdnav a:hover{color:#fff;border-bottom-color:var(--creme)}
 .hoofdnav a[aria-current="page"]{border-bottom-color:var(--roest-licht)}
-@media(max-width:760px){.balk .merk img{height:48px}.balk .wrap{gap:0 12px}.balk .merkzin{font-size:12px;letter-spacing:.08em}.hoofdnav{margin-left:-6px;width:calc(100% + 12px);justify-content:space-between}}
+@media(max-width:760px){.balk .merk img{height:48px}.balk .wrap{gap:0 12px}.balk .merkzin{font-size:14px;letter-spacing:.08em}.hoofdnav{margin-left:-6px;width:calc(100% + 12px);justify-content:space-between}}
 @media(max-width:599px){.hoofdnav{gap:0}.hoofdnav a{padding:0 5px;font-size:15px}}
 /* ---- de filterbalk: kleeft bovenaan bij het scrollen ---- */
 .filterbalk{position:sticky;top:0;z-index:40;background:var(--papier);
@@ -125,7 +125,7 @@ button{font:inherit;color:inherit}
 .meerraster{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(24px,4vw,56px)}
 .groep{border:0;margin:0;padding:0;min-width:0}
 .groep legend{padding:0;margin-bottom:6px;font-family:var(--kop);font-weight:700;font-stretch:85%;
- font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--inkt2)}
+ font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--inkt2)}
 .groep .keuzes{grid-template-columns:1fr}
 .groephulp{margin:0 0 10px;font-size:15px;color:var(--inkt2);max-width:60ch}
 .tagkeuzes{columns:3 170px;column-gap:24px}
@@ -134,7 +134,7 @@ button{font:inherit;color:inherit}
  cursor:pointer;font-size:16.5px}
 .tag input{width:18px;height:18px;margin:0;accent-color:var(--marine);flex:0 0 auto}
 .tag span:first-of-type{flex:1}
-.tag .n{font-family:var(--kop);font-stretch:90%;font-size:13.5px;color:var(--inkt3);
+.tag .n{font-family:var(--kop);font-stretch:90%;font-size:14px;color:var(--inkt3);
  font-variant-numeric:tabular-nums}
 .tag.leeg{color:var(--inkt3)}
 .tag:has(input:checked){font-weight:600}
@@ -156,7 +156,7 @@ button{font:inherit;color:inherit}
 .ontdekzaak img{float:right;width:64px;height:64px;object-fit:cover;margin:0 0 6px 12px;
  background:var(--papier2);order:-1;align-self:flex-end}
 .ontdekzaak.metfoto a{display:block}
-.osoort{display:block;font-family:var(--kop);font-weight:700;font-stretch:85%;font-size:12.5px;
+.osoort{display:block;font-family:var(--kop);font-weight:700;font-stretch:85%;font-size:14px;
  letter-spacing:.1em;text-transform:uppercase;color:var(--roest-tekst)}
 .onaam{display:block;margin-top:2px;font-family:var(--kop);font-weight:800;font-stretch:72%;font-size:25px;
  line-height:1.02;overflow-wrap:break-word}
@@ -174,7 +174,7 @@ button{font:inherit;color:inherit}
 /* ---- kenmerken in groepen ---- */
 .tagkeuzes{columns:auto}
 .taggroep{break-inside:avoid;margin-bottom:14px}
-.taggroep h3{margin:6px 0 2px;font-family:var(--kop);font-weight:700;font-stretch:85%;font-size:12.5px;
+.taggroep h3{margin:6px 0 2px;font-family:var(--kop);font-weight:700;font-stretch:85%;font-size:14px;
  letter-spacing:.1em;text-transform:uppercase;color:var(--roest-tekst)}
 .taggroepkeuzes{columns:3 170px;column-gap:24px}
 
@@ -213,7 +213,7 @@ button{font:inherit;color:inherit}
 a.pnaam{color:inherit;text-decoration:underline;text-decoration-color:var(--lijn);
  text-decoration-thickness:2px;text-underline-offset:5px}
 a.pnaam:hover{color:var(--roest-tekst);text-decoration-color:var(--roest)}
-.pprov{white-space:nowrap;font-family:var(--kop);font-weight:700;font-stretch:85%;font-size:13px;letter-spacing:.1em;
+.pprov{white-space:nowrap;font-family:var(--kop);font-weight:700;font-stretch:85%;font-size:14px;letter-spacing:.1em;
  text-transform:uppercase;color:var(--inkt3)}
 .pn{margin-left:auto;font-family:var(--kop);font-stretch:90%;font-weight:600;font-size:14px;
  color:var(--inkt3);font-variant-numeric:tabular-nums}
@@ -233,7 +233,7 @@ a.rij:focus-visible{outline:2px solid var(--inkt);outline-offset:-2px;background
  color:var(--roest-tekst)}
 .ztags .sep{color:var(--inkt3);font-weight:400}
 .zstatus{display:inline-flex;align-items:center;gap:7px;margin-top:5px;font-family:var(--kop);
- font-stretch:90%;font-weight:600;font-size:13.5px;color:var(--oker)}
+ font-stretch:90%;font-weight:600;font-size:14px;color:var(--oker)}
 .zstatus::before{content:"";width:8px;height:8px;border:1.5px solid currentColor;border-radius:50%}
 .zstatus.dicht{color:var(--inkt2)}
 .zstatus.dicht::before{border-radius:0;width:10px;height:0;border-width:1.5px 0 0}
@@ -283,7 +283,7 @@ a.rij:focus-visible{outline:2px solid var(--inkt);outline-offset:-2px;background
 .meldstatus{margin:10px 0 0;font-size:17px;color:var(--inkt)}
 .meldstatus:empty{display:none}
 .meldstatus.fout{color:var(--roest-tekst)}
-.meldnoot{margin:10px 0 0;font-size:13.5px;line-height:1.45;color:var(--inkt2)}
+.meldnoot{margin:10px 0 0;font-size:14px;line-height:1.45;color:var(--inkt2)}
 .meldnoot a{color:inherit;text-underline-offset:3px}
 /* Bij nul resultaten staat het formulier meteen open, vlak onder Niets gevonden. */
 .tip.direct{margin-top:8px;padding-top:22px;border-top:1px solid var(--lijn)}
@@ -329,7 +329,7 @@ a.rij:focus-visible{outline:2px solid var(--inkt);outline-offset:-2px;background
   .oreden{font-size:15.5px;line-height:1.38;margin-top:4px;display:-webkit-box;-webkit-box-orient:vertical;
    -webkit-line-clamp:2;line-clamp:2;overflow:hidden}
   .olink{padding-top:4px;font-size:14.5px}
-  .ontdekvoet{font-size:13px}
+  .ontdekvoet{font-size:14px}
   body.paneel-open{overflow:hidden}
   .resultaatkop{flex-wrap:nowrap}
   .aantal{font-size:15.5px}
@@ -347,3 +347,6 @@ a.rij:focus-visible{outline:2px solid var(--inkt);outline-offset:-2px;background
   .fknop{font-size:14px;padding:0 6px;gap:5px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* raakvlakken van minstens 44 px in de voet */
+.voet a{display:inline-flex;align-items:center;min-height:44px;padding:0}

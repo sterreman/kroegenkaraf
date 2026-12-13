@@ -30,6 +30,16 @@ const SPELD_STIJL = {
   'Te checken': {radius: 7.5, weight: 3.5, color: '#cf4521', opacity: 1, fillColor: '#fbf7f0', fillOpacity: 1}
 };
 
+/* Een tros is voor Leaflet een knop; zonder label hoort een schermlezer alleen
+   "knop". Dit icoon geeft hem een naam. */
+const TrosIcoon = L.DivIcon.extend({
+  createIcon(oud) {
+    const el = L.DivIcon.prototype.createIcon.call(this, oud);
+    el.setAttribute('aria-label', this.options.label);
+    return el;
+  }
+});
+
 const cluster = L.markerClusterGroup({
   /* Van dichtbij kleinere trossen: wie In de buurt gebruikt in een stad, wil de
      cafés zelf zien en niet op een bolletje met 15 moeten tikken. */
@@ -40,10 +50,11 @@ const cluster = L.markerClusterGroup({
   iconCreateFunction(c) {
     const n = c.getChildCount();
     const maat = n < 10 ? 'klein' : n < 100 ? 'midden' : 'groot';
-    return L.divIcon({
+    return new TrosIcoon({
       html: `<div><span>${n}</span></div>`,
       className: 'tros tros-' + maat,
-      iconSize: L.point(38, 38)
+      iconSize: L.point(44, 44),
+      label: `${n} zaken, inzoomen`
     });
   }
 });
@@ -280,6 +291,18 @@ function teken() {
     const m = L.circleMarker([d.lat, d.lon], SPELD_STIJL[d.s] || SPELD_STIJL['Te checken']);
     m.bindPopup(() => ballon(d), {maxWidth: 300, minWidth: 230, autoPanPadding: [24, 24]});
     m.bindTooltip(d.n + ', ' + d.g, {direction: 'top', offset: [0, -6]});
+    /* Een speld is een svg-pad zonder naam of tabstop. Zodra ze op de kaart staat,
+       krijgt ze een naam en is ze met Tab en Enter te bereiken. */
+    m.on('add', () => {
+      const p = m.getElement();
+      if (!p || p.hasAttribute('tabindex')) return;
+      p.setAttribute('tabindex', '0');
+      p.setAttribute('role', 'button');
+      p.setAttribute('aria-label', d.n + ', ' + d.g);
+      p.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); m.openPopup(); }
+      });
+    });
     spelden.set(d._i, m);
     return m;
   });
@@ -362,8 +385,15 @@ function gereed() {
   $('kaartladen').hidden = true;
   bouwPlaatsen();
   $('adreszoek').querySelector('button').disabled = false;
-  $('foot').textContent = 'De gids telt ' + DATA.length.toLocaleString('nl-BE')
-    + ' zaken, gesloten zaken staan alleen in de lijst · bijgewerkt ' + BIJGEWERKT;
+  /* Eén zin die de drie tellingen verbindt: alle zaken, wat op de kaart staat en
+     wat (nog) niet, zodat de getallen boven en onder de kaart elkaar niet tegenspreken. */
+  const nl = n => n.toLocaleString('nl-BE');
+  const dicht = DATA.filter(d => d.s === 'Gesloten').length;
+  const opKaart = DATA.filter(d => d.lat && d.s !== 'Gesloten').length;
+  const zonderPlek = DATA.length - dicht - opKaart;
+  $('foot').textContent = `De gids telt ${nl(DATA.length)} zaken: ${nl(opKaart)} staan op de kaart, `
+    + `${nl(zonderPlek)} hebben nog geen ligging en staan alleen in de lijst, `
+    + `${nl(dicht)} zijn gesloten en bewaren we als archief. Bijgewerkt ${BIJGEWERKT}.`;
   FB.basis = d => d.lat && d.s !== 'Gesloten';
   FB.statussen = STATUS_ALLE.slice(0, 3);
   /* Na een zoekopdracht of filter zoomt de kaart op wat overblijft. Zonder

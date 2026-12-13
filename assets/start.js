@@ -11,6 +11,14 @@ const $ = id => document.getElementById(id);
 const esc = s => (s || '').replace(/[&<>"]/g, c =>
   ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 
+/* Kort een tekst af op een woordgrens. De css kapt anders midden in een woord
+   af ("sind…") wanneer de tekst langer is dan de regels die er passen. */
+function kortAf(t, n) {
+  t = (t || '').trim();
+  if (t.length <= n) return t;
+  return t.slice(0, n).replace(/\s+\S*$/, '').replace(/[,;:.]+$/, '') + '…';
+}
+
 function eersteZin(info) {
   const t = (info || '').split(/\r?\n/)[0].trim();
   const m = t.match(/^(.+?[a-zà-ÿ0-9)]{2}[.!?])\s+[A-ZÀ-Ý'‘]/);
@@ -210,7 +218,7 @@ function pasOpenKaart(d) {
     + (d.foto ? `<span class="cafefoto"><img src="fotos/${esc(d.foto)}-klein.avif" alt="" width="92" height="92" loading="lazy" decoding="async"></span>` : '')
     + `<span class="cafenaam">${esc(d.n)}</span>`
     + `<span class="cafeplaats">${esc(d.g || d.p)}</span>`
-    + `<span class="caferede">${esc(d.k || eersteZin(d.i))}</span></a></li>`;
+    + `<span class="caferede">${esc(kortAf(d.k || eersteZin(d.i), 115))}</span></a></li>`;
   const [j, m] = d.sinds.split('-');
   const wat = d.soort === 'heropend' ? 'Heropend' : 'Nieuw';
   return `<li class="cafekaart${d.foto ? ' metfoto' : ''}"><a href="/${esc(d.u)}/">`
@@ -218,7 +226,7 @@ function pasOpenKaart(d) {
     + (d.foto ? `<span class="cafefoto"><img src="fotos/${esc(d.foto)}-klein.avif" alt="" width="92" height="92" loading="lazy" decoding="async"></span>` : '')
     + `<span class="cafenaam">${esc(d.n)}</span>`
     + `<span class="cafeplaats">${esc(d.g || d.p)}</span>`
-    + `<span class="caferede">${esc(d.k || eersteZin(d.i))}</span></a></li>`;
+    + `<span class="caferede">${esc(kortAf(d.k || eersteZin(d.i), 115))}</span></a></li>`;
 }
 
 /* Twee blokken met dezelfde opbouw: Pas open (sectie 'pasopen') en Binnenkort open
@@ -257,7 +265,7 @@ function tekenOntdek(keuze) {
     + (d.foto ? `<span class="cafefoto"><img src="fotos/${esc(d.foto)}-klein.avif" alt="" width="92" height="92" loading="lazy" decoding="async"></span>` : '')
     + `<span class="cafenaam">${esc(d.n)}</span>`
     + `<span class="cafeplaats">${esc(d.g || d.p)}</span>`
-    + `<span class="caferede">${esc(d.k || eersteZin(d.i))}</span></a></li>`).join('');
+    + `<span class="caferede">${esc(kortAf(d.k || eersteZin(d.i), 140))}</span></a></li>`).join('');
 }
 
 /* Op pad: het eerste artikel groot, de volgende twee compact. Zonder artikels
