@@ -36,7 +36,7 @@
    - een verborgen veld dat mensen niet invullen, een minimale
    invultijd, alleen meldingen vanaf de eigen site, en vaste lengtes. */
 import { EmailMessage } from 'cloudflare:email';
-import { vraag, dagoverzicht } from './vraag.js';
+import { vraag, dagoverzicht, vraagPagina } from './vraag.js';
 
 // De teller van de assistent (Durable Object) moet uit het hoofdbestand komen.
 export { Teller } from './vraag.js';
@@ -65,6 +65,8 @@ export default {
     const url = new URL(request.url);
     // De assistent op /vraag: zie worker/vraag.js (eigen limieten).
     if (url.pathname === '/api/vraag') return vraag(request, env);
+    // Een gedeeld antwoord: de pagina krijgt de vraag in titel en linkvoorvertoning.
+    if (url.pathname === '/vraag' && url.searchParams.has('d')) return vraagPagina(request, env);
     if (url.pathname === '/api/melding' || url.pathname === '/api/foto') {
       if (request.method !== 'POST') return antwoord(request, 405, 'Alleen versturen via het formulier.');
       if (!(await binnenLimiet(request, env))) {

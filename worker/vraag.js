@@ -411,6 +411,12 @@ export function terugval(sel, reden) {
 
 /* ---- de route ---- */
 export async function vraag(request, env) {
+  if (request.method === 'GET') {
+    const id = new URL(request.url).searchParams.get('d') || '';
+    const g = await gedeeld(env, id);
+    return g ? json(200, { ok: true, gedeeld: true, ...g })
+      : json(404, { ok: false, tekst: 'Deze gedeelde link is verlopen of bestaat niet. Stel de vraag gerust opnieuw.' });
+  }
   if (request.method !== 'POST') return json(405, { ok: false, tekst: 'Alleen via het formulier.' });
   const herkomst = request.headers.get('Origin');
   if (herkomst && new URL(herkomst).host !== new URL(request.url).host) {
@@ -441,8 +447,13 @@ export async function vraag(request, env) {
   const sel = selecteer(tekst || 'iets drinken', data, plek);
   // Elk antwoord vanaf hier komt anoniem in het vragenlog (zie Vragenlog onderaan).
   const klaar = async (obj, uitkomst) => {
-    await logVraag(env, { v: tekst, b: !!plek.lat, u: uitkomst, z: (obj.zaken || []).map(x => x.n) });
-    return json(200, obj);
+    // Met cafés erbij bewaren we ook het antwoord, zodat het gedeeld kan worden (zonder km).
+    const deel = (obj.zaken || []).length ? {
+      antwoord: obj.antwoord, terugval: !!obj.terugval,
+      zaken: obj.zaken.map(({ km: _km, ...z }) => z),
+    } : null;
+    const id = await logVraag(env, { v: tekst, b: !!plek.lat, u: uitkomst, z: (obj.zaken || []).map(x => x.n) }, deel);
+    return json(200, id ? { ...obj, deel: id } : obj);
   };
   if (sel.vraagPlaats) {
     return klaar({ ok: true, antwoord: 'Waar wil je ongeveer op café? Noem een gemeente of streek, of gebruik je locatie.', zaken: [] }, 'vroeg naar plaats');
@@ -516,6 +527,7 @@ export class Teller {
     const pad = new URL(request.url).pathname;
     if (pad === '/log') return this.log(await request.json());
     if (pad === '/dag') return this.dag(new URL(request.url).searchParams.get('d'));
+    if (pad === '/deel') return this.deel(new URL(request.url).searchParams.get('id'));
     const { wie, dag, bezoeker } = await request.json();
     const vandaag = new Date().toISOString().slice(0, 10);
     const st = this.state.storage;
@@ -533,22 +545,35 @@ export class Teller {
 
   /* Alleen in het exemplaar "log": een vraag toevoegen aan de lijst van vandaag
      en wat ouder is dan LOG_DAGEN wissen. */
-  async log(regel) {
+  async log({ regel, deel }) {
     const st = this.state.storage;
     const sleutel = 'v:' + regel.d;
     const lijst = (await st.get(sleutel)) || [];
-    if (lijst.length < LOG_PER_DAG) {
-      lijst.push(regel);
-      await st.put(sleutel, lijst);
+    if (lijst.length >= LOG_PER_DAG) return Response.json({ ok: true });
+    lijst.push(regel);
+    await st.put(sleutel, lijst);
+    let id = null;
+    if (deel) {
+      id = nieuweId();
+      await st.put('s:' + id, { d: regel.d, v: regel.v, ...deel });
     }
-    const grens = 'v:' + brusselsDag(Date.now() - LOG_DAGEN * 86400000);
-    const oud = [...(await st.list({ prefix: 'v:' })).keys()].filter(k => k < grens);
-    if (oud.length) await st.delete(oud);
-    return Response.json({ ok: true });
+    // eens per dag: wat ouder is dan LOG_DAGEN wissen (vragen en gedeelde antwoorden)
+    if ((await st.get('opgeruimd')) !== regel.d) {
+      const grens = brusselsDag(Date.now() - LOG_DAGEN * 86400000);
+      const oud = [...(await st.list({ prefix: 'v:' })).keys()].filter(k => k.slice(2) < grens);
+      for (const [k, x] of await st.list({ prefix: 's:' })) if (!x || x.d < grens) oud.push(k);
+      for (let i = 0; i < oud.length; i += 128) await st.delete(oud.slice(i, i + 128));
+      await st.put('opgeruimd', regel.d);
+    }
+    return Response.json({ ok: true, id });
   }
 
   async dag(d) {
     return Response.json((await this.state.storage.get('v:' + d)) || []);
+  }
+
+  async deel(id) {
+    return Response.json((await this.state.storage.get('s:' + id)) || null);
   }
 }
 
@@ -570,16 +595,60 @@ function brusselsUur(ms = Date.now()) {
 }
 const logboek = env => env.TELLER.get(env.TELLER.idFromName('log'));
 
-async function logVraag(env, regel) {
-  if (!env.TELLER) return;
+async function logVraag(env, regel, deel) {
+  if (!env.TELLER) return null;
   try {
-    await logboek(env).fetch('https://teller/log', {
+    const r = await logboek(env).fetch('https://teller/log', {
       method: 'POST',
-      body: JSON.stringify({ d: brusselsDag(), t: brusselsUur(), ...regel }),
+      body: JSON.stringify({ regel: { d: brusselsDag(), t: brusselsUur(), ...regel }, deel }),
     });
+    return (await r.json()).id || null;
   } catch (err) {
     console.error('vragenlog niet bereikbaar', String(err).slice(0, 200));   // het antwoord gaat gewoon door
+    return null;
   }
+}
+
+/* Een korte, onraadbare id voor een gedeeld antwoord: 10 tekens uit 32. */
+const ID_TEKENS = 'abcdefghjkmnpqrstuvwxyz23456789';
+const ID_PATROON = /^[a-z0-9]{10}$/;
+function nieuweId() {
+  const b = crypto.getRandomValues(new Uint8Array(10));
+  return [...b].map(x => ID_TEKENS[x % ID_TEKENS.length]).join('');
+}
+
+/* Een gedeeld antwoord ophalen, of null. */
+export async function gedeeld(env, id) {
+  if (!env.TELLER || !ID_PATROON.test(id || '')) return null;
+  try {
+    const r = await logboek(env).fetch('https://teller/deel?id=' + id);
+    return await r.json();
+  } catch (err) {
+    console.error('gedeeld antwoord niet bereikbaar', String(err).slice(0, 200));
+    return null;
+  }
+}
+
+/* De pagina /vraag?d=... met de vraag in de titel en de linkvoorvertoning
+   (WhatsApp, Facebook), zodat wie de link krijgt meteen ziet waarover het gaat. */
+export async function vraagPagina(request, env) {
+  const pagina = await env.ASSETS.fetch(request);
+  const id = new URL(request.url).searchParams.get('d');
+  if (!id || !pagina.ok || !(pagina.headers.get('content-type') || '').includes('text/html')) return pagina;
+  const g = await gedeeld(env, id);
+  if (!g) return pagina;
+  const titel = `“${g.v}” | Kroeg & Karaf`;
+  const namen = (g.zaken || []).map(z => z.n);
+  const beschrijving = (namen.length ? `De gids raadt aan: ${namen.join(', ')}.` : g.antwoord || '').slice(0, 200);
+  const url = `https://kroegenkaraf.be/vraag?d=${id}`;
+  const inhoud = waarde => ({ element: e => e.setAttribute('content', waarde) });
+  return new HTMLRewriter()
+    .on('title', { element: e => e.setInnerContent(titel) })
+    .on('meta[property="og:title"]', inhoud(titel))
+    .on('meta[property="og:description"]', inhoud(beschrijving))
+    .on('meta[name="description"]', inhoud(beschrijving))
+    .on('meta[property="og:url"]', inhoud(url))
+    .transform(pagina);
 }
 
 /* Het overzicht van één dag (standaard gisteren) als onderwerp en tekst, of null als er niets was. */

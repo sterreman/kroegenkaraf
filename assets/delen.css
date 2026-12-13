@@ -1,0 +1,19 @@
+/* De deelknop onder een uitslag (assets/delen.js): /vraag en /afspreken.
+   Op papier, dus donkere knoppen zoals elders op de site. */
+.kkdeel{margin:14px 0 0}
+.kkdeelknop{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border:1.5px solid var(--inkt);
+ background:var(--papier);color:var(--inkt);cursor:pointer;font-family:var(--kop);font-weight:700;
+ font-stretch:90%;font-size:15.5px}
+.kkdeelknop:hover,.kkdeelknop[aria-expanded="true"]{border-color:var(--roest-tekst);color:var(--roest-tekst)}
+.kkdeelknop svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.kkdeelknop svg circle{fill:none}
+.kkdeelpaneel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px;max-width:520px}
+.kkdeelpaneel[hidden]{display:none}
+.kkdeelpaneel a,.kkdeelpaneel button{display:flex;align-items:center;justify-content:center;min-height:44px;
+ padding:0 6px;border:1px solid var(--lijn-m);background:var(--marine2);color:var(--creme);text-decoration:none;
+ cursor:pointer;font-family:var(--kop);font-weight:600;font-stretch:90%;font-size:14px;text-align:center}
+.kkdeelpaneel a:hover,.kkdeelpaneel button:hover{color:var(--roest-licht);border-color:var(--roest-licht)}
+.kkdeelpaneel a:focus-visible,.kkdeelpaneel button:focus-visible{outline:2px solid var(--roest);outline-offset:2px}
+.kkdeelpaneel .gekopieerd{grid-column:1/-1;font-family:var(--kop);font-size:14px;color:var(--inkt2)}
+.kkdeelpaneel .gekopieerd:empty{display:none}
+@media (max-width:420px){.kkdeelpaneel{grid-template-columns:repeat(2,minmax(0,1fr))}}

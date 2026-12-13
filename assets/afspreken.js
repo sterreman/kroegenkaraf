@@ -243,6 +243,7 @@ function tekenUitslag(vertrek, plaatsen) {
   $('kaartvak').hidden = false;
   const zelfde = new Set(vertrek.map(v => v.naam)).size === 1;
   U.innerHTML = `<h2 class="uitslagkop">${zelfde ? 'Dicht bij ' : 'In het midden van '}${esc(noemNamen(vertrek))}</h2>`
+    + '<div id="uitslagdeel"></div>'
     + '<ol class="voorstellen">' + plaatsen.map((pl, i) => {
       const n = pl.cafes.length;
       const zoek = '/lijst?q=' + encodeURIComponent(pl.g.split(' (')[0]);
@@ -259,6 +260,17 @@ function tekenUitslag(vertrek, plaatsen) {
     + 'De plaatsen staan gerangschikt naar de langste afstand die iemand moet afleggen. '
     + 'Met de auto, de trein of over een rivier ben je soms een stuk langer onderweg. '
     + 'Kijk voor je vertrekt even na of de zaak open is.</p>';
+  // Delen: de link bevat de vertrekplaatsen en filters al (schrijfUrl), dus wie hem
+  // opent, ziet dezelfde uitslag.
+  if (window.kkDelen) {
+    const namen = plaatsen.slice(0, 3).map(pl => pl.g.split(' (')[0]);
+    const lijstje = namen.length > 1 ? namen.slice(0, -1).join(', ') + ' of ' + namen[namen.length - 1] : namen[0];
+    kkDelen($('uitslagdeel'), () => ({
+      tekst: `${zelfde ? 'Iets drinken dicht bij' : 'Afspreken in het midden van'} ${noemNamen(vertrek)}? Kroeg & Karaf stelt ${lijstje} voor.`,
+      url: 'https://kroegenkaraf.be' + location.pathname.replace(/\.html$/, '') + location.search,
+      onderwerp: 'Waar spreken we af?',
+    }));
+  }
 }
 
 /* ---- zoeken -------------------------------------------------------------------- */
