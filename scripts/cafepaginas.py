@@ -1756,21 +1756,33 @@ def start_statisch(start, provincies):
     pool = {z['id']: z for z in start.get('zaken', [])
             if z.get('id') and z.get('s') == 'Geverifieerd' and z.get('u') and z.get('i')}
     keuze = kies_rooster(start.get('rooster') or {}, pool, vandaag_be())
+    def kort_af(t, n):
+        # zoals kortAf in start.js: inkorten op een woordgrens, niet midden in een woord
+        t = (t or '').strip()
+        if len(t) <= n:
+            return t
+        return re.sub(r'[,;:.]+$', '', re.sub(r'\s+\S*$', '', t[:n])) + '…'
+    # de kaart van vandaag als bierkaart, zelfde opbouw als bierkaartRegel in start.js
     kaarten = ''.join(
-        f'<li class="cafekaart{" metfoto" if d.get("foto") else ""}"><a href="/{e(d["u"])}/">'
-        + (f'<span class="cafefoto"><img src="fotos/{e(d["foto"])}-klein.avif" alt="" width="92" height="92" '
-           'loading="lazy" decoding="async"></span>' if d.get('foto') else '')
-        + f'<span class="cafenaam">{e(d["n"])}</span>'
-        + f'<span class="cafeplaats">{e(d.get("g") or d.get("p"))}</span>'
-        + f'<span class="caferede">{e(d.get("k") or eerste_zin(d.get("i")))}</span></a></li>'
-        for d in keuze)
+        f'<li class="bk{" metfoto" if d.get("foto") else ""}"><a href="/{e(d["u"])}/">'
+        + f'<span class="bknr">{i + 1:02d}</span>'
+        + f'<span class="bklijf"><span class="bkregel"><span class="bknaam">{e(d["n"])}</span>'
+        + '<span class="bkstip" aria-hidden="true"></span>'
+        + f'<span class="bkplaats">{e(d.get("g") or d.get("p"))}</span></span>'
+        + '<span class="bktekst">' + (f'<span class="bksoort">{e(d["t"])}</span> ' if d.get('t') else '')
+        + f'{e(kort_af(d.get("k") or eerste_zin(d.get("i")), 140))}</span></span>'
+        + (f'<img class="bkfoto" src="fotos/{e(d["foto"])}-klein.avif" alt="" width="88" height="88" '
+           'loading="lazy" decoding="async">' if d.get('foto') else '')
+        + '</a></li>'
+        for i, d in enumerate(keuze))
     bezig = '' if keuze else ' aria-busy="true"'
-    vul('ontdek', f'<ol class="cafelijst" id="ontdeklijst"{bezig}>{kaarten}</ol>')
+    vul('ontdek', f'<ol class="bierkaart" id="ontdeklijst"{bezig}>{kaarten}</ol>')
 
     def nl(n):
         return f'{n:,}'.replace(',', '.')
     rijen = ''.join(
-        f'<li><a href="/{e(provincies[p]["u"])}/"><span>{e(p)}</span><span class="n">{nl(n)}</span></a></li>'
+        f'<li><a href="/{e(provincies[p]["u"])}/"><span>{e(p)}</span><span class="stip" aria-hidden="true"></span>'
+        f'<span class="n">{nl(n)}</span></a></li>'
         for p, n in start.get('provincies', []) if p in provincies)
     vul('provincies',
         f'<section class="provincies" id="provincies" aria-labelledby="provkop"{"" if rijen else " hidden"}>\n'
@@ -1952,6 +1964,30 @@ def schrijf_start(data):
     return start
 
 
+def schrijf_plaatsen(data):
+    """data/plaatsen.json: elke plaats uit de gids (deelgemeente en hoofdgemeente)
+    met het midden van haar zaken, voor Mijn plek en de suggesties in de zoekzin op
+    de startpagina. Zelfde berekening als bouwPlaatsen in gemeen.js: de mediaan van
+    de zaken met een ligging."""
+    def mediaan(xs):
+        xs = sorted(xs)
+        m = len(xs) // 2
+        return xs[m] if len(xs) % 2 else (xs[m - 1] + xs[m]) / 2
+    punten = {}
+    for d in data:
+        if 'lat' not in d or not d.get('g'):
+            continue
+        punten.setdefault(d['g'], []).append((d['lat'], d['lon']))
+        hoofd = re.search(r'\(([^)]+)\)\s*$', d['g'])
+        if hoofd:
+            punten.setdefault(hoofd.group(1).strip(), []).append((d['lat'], d['lon']))
+    rij = sorted(([label, round(mediaan([p[0] for p in pts]), 4), round(mediaan([p[1] for p in pts]), 4)]
+                  for label, pts in punten.items()), key=lambda x: sleutel(x[0]))
+    (SITE / 'data/plaatsen.json').write_text(
+        json.dumps(rij, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+    print(f'plaatsen voor de zoekzin: {len(rij)}')
+
+
 def binnenkort(data):
     """De zaken met een aangekondigde opening voor het blok Nieuw en binnenkort op de
     startpagina. Welke er vandaag in vallen (90 dagen vooruit, 30 dagen na de datum)
@@ -2120,6 +2156,7 @@ def main():
     (SITE / REGISTER).write_text(json.dumps(nieuw_register(data, weg), ensure_ascii=False,
                                             separators=(',', ':')), encoding='utf-8')
     start_statisch(schrijf_start(data), provincies)
+    schrijf_plaatsen(data)
     # Sitemap-index met drie delen, zodat Search Console per soort pagina toont wat
     # geindexeerd raakt. Cafepagina's alleen als ze open zijn en een echte Info hebben;
     # gesloten zaken blijven als archief bereikbaar via de gemeentepagina's.

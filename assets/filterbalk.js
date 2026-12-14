@@ -151,7 +151,7 @@ function naarResultaten() {
 /* ---- toestand tonen ------------------------------------------------------ */
 
 function filtersActief() {
-  return !!(f.p || f.t || f.s !== '_open' || f.tags.length);
+  return !!(f.p || f.t || f.s !== '_open' || f.tags.length || f.zin);
 }
 
 function tekenBalk() {
@@ -172,6 +172,7 @@ function tekenBalk() {
   if (f.t) chips.push(['t', f.t, soortLabel(f.t)]);
   if (f.s !== '_open') chips.push(['s', f.s, STATUS_CHIP[f.s] || f.s]);
   f.tags.forEach(tag => chips.push(['tag', tag, tag]));
+  if (f.zin && ZINNEN[f.zin]) chips.push(['zin', f.zin, 'Zin in ' + ZINNEN[f.zin].label]);
   const box = $('actief');
   box.hidden = !chips.length;
   box.innerHTML = chips.length ? '<span class="sr">Actieve filters:</span>'
@@ -194,7 +195,7 @@ function wijzig() {
 }
 
 function wisAlles() {
-  f.p = f.t = f.q = ''; f.s = '_open'; f.tags = []; ruweQ = ''; $('q').value = '';
+  f.p = f.t = f.q = f.zin = ''; f.s = '_open'; f.tags = []; ruweQ = ''; $('q').value = '';
 }
 
 function koppelFilterbalk() {
@@ -246,7 +247,7 @@ function koppelFilterbalk() {
       return;
     }
     if (e.target.closest('[data-wisfilters]')) {
-      f.p = f.t = ''; f.s = '_open'; f.tags = [];
+      f.p = f.t = f.zin = ''; f.s = '_open'; f.tags = [];
       wijzig();
       if (!openPaneel) $('q').focus({preventScroll: true});
       return;

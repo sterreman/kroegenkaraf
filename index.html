@@ -34,34 +34,59 @@
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
 <link rel="stylesheet" href="assets/lijst.css?v=fix-20261213">
 <link rel="stylesheet" href="assets/oppad.css?v=fix-20261213">
-<link rel="stylesheet" href="assets/start.css?v=fix-20261213">
+<link rel="stylesheet" href="assets/start.css?v=ontwerp-20261214">
 </head>
 <body class="startpagina">
 <a class="naarinhoud" href="#inhoud">Naar de inhoud</a>
 
 <header class="kop startkop">
+ <div class="topbalk">
+  <div class="wrap"><span class="topgids">De onafhankelijke gids voor Belgische cafés</span><span id="toptelling"></span></div>
+ </div>
  <div class="wrap">
   <div class="startbalk">
    <a class="merk" href="/"><img src="assets/logo.png" alt="Kroeg &amp; Karaf" width="760" height="575"></a>
-   <p class="merkzin">Voor schoon volk en dorstige zielen</p>
+   <p class="merkzin">Voor schoon volk<br>en dorstige zielen.</p>
    <nav class="kopknoppen" aria-label="Hoofdmenu">
-    <a href="/oppad">Op pad</a><a href="/lijst">Alle cafés</a><a href="/kaart">Kaart</a><a href="/gemeenten">Gemeenten</a><a href="/afspreken">Afspreken</a>
+    <a href="/" aria-current="page">Start</a><a href="/oppad">Op pad</a><a href="/lijst">Alle cafés</a><a href="/kaart">Kaart</a><a href="/gemeenten">Gemeenten</a><a href="/afspreken">Afspreken</a>
    </nav>
   </div>
   <div class="startintro">
-   <p class="leuze">Waar gaan we ene drinken?</p>
-   <h1>De onafhankelijke gids voor Belgische cafés</h1>
-   <p class="intro">Cafés om gewoon ene te gaan drinken, van het dorpscafé om de hoek tot een uitstap langs bijzondere kroegen. Niemand betaalt om erin te staan, elke zaak toont wanneer ze gecontroleerd is, en met <a href="/afspreken">Afspreken</a> kies je samen waar je naartoe gaat.</p>
-   <form class="zoek" role="search" action="/lijst" method="get">
-    <label class="sr" for="q">Zoek een gemeente of café</label>
-    <div class="zoekveld">
-     <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.8 12.8 17 17"/></svg>
-     <input type="search" id="q" name="q" placeholder="Zoek een gemeente of café" autocomplete="off"
-      spellcheck="false" enterkeyhint="search">
+   <h1>Waar gaan we ene drinken?</h1>
+   <form class="zin" id="zin" role="search" action="/lijst" method="get">
+    <p class="zinregel">
+     <label for="zin-g">Ik ben in</label>
+     <span class="zinplek">
+      <input id="zin-g" name="q" type="text" placeholder="gemeente" autocomplete="off" spellcheck="false" list="zin-plaatsen" enterkeyhint="search">
+      <button type="button" class="mijnplek" id="mijnplek" aria-label="Mijn plek gebruiken" title="Mijn plek"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+     </span>
+     <label for="zin-w">en heb zin in</label>
+     <select id="zin-w" name="zin">
+      <option value="">om het even wat</option>
+      <option value="terras">een terras</option>
+      <option value="speciaal">een trappist of iets speciaals</option>
+      <option value="spel">een spelletje</option>
+      <option value="sport">de koers of de match</option>
+      <option value="muziek">live muziek</option>
+      <option value="geschiedenis">een café met geschiedenis</option>
+      <option value="wandeling">een glas na een wandeling</option>
+      <option value="laat">nog iets laat</option>
+      <option value="volks">een volks café</option>
+      <option value="anders">iets anders…</option>
+     </select>
+    </p>
+    <datalist id="zin-plaatsen"></datalist>
+    <div class="zinanders" id="zinanders" hidden>
+     <label for="zin-v">Zeg het in je eigen woorden</label>
+     <input id="zin-v" type="text" maxlength="300" placeholder="een café waar ze nog pétanque spelen, met een terras" autocomplete="off">
     </div>
-    <button type="submit" class="zoekknop">Zoek</button>
+    <p class="zinmelding" id="zinmelding" role="status" aria-live="polite"></p>
+    <div class="zinknoppen">
+     <button type="submit" class="zinknop">Toon cafés</button>
+     <p class="gsmknoppen"><a href="/kaart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Kaart</a><a href="/afspreken"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="12" r="2.5"/><path d="M8 12h2M14 12h2"/></svg>Afspreken</a></p>
+     <a class="zineigen" href="/vraag" id="zineigen">Of zeg het in je eigen woorden</a>
+    </div>
    </form>
-   <p class="zoeklinks"><a href="/kaart#buurt">Cafés in de buurt</a><a href="/kaart">Bekijk de kaart</a></p>
    <div class="startdeel">
     <div class="deelrij">
     <button class="deelknop" id="deel" type="button" aria-expanded="false" aria-controls="deelpaneel"
@@ -83,67 +108,62 @@
  </div>
 </header>
 
-<main class="wrap" id="inhoud" tabindex="-1">
- <div class="hoofdraster">
-  <section class="kolom op-hoofd" id="oppad" aria-labelledby="oppadkop">
-   <h2 id="oppadkop">Op pad langs Belgische cafés</h2>
-   <p class="kolintro">Wandelingen, bijzondere kroegen en verhalen om voor buiten te komen.</p>
-   <!--oppad:uitgelicht--><div class="op-uitgelicht" id="op-uitgelicht" aria-busy="true"></div><!--/oppad:uitgelicht-->
-  </section>
-
-  <section class="kolom cafes" id="ontdek" aria-labelledby="ontdekkop">
-   <h2 id="ontdekkop">Ontdek Belgische cafés</h2>
-   <p class="kolintro">Een nieuwe stamkroeg of een adres om voor om te rijden.</p>
-   <!--start:ontdek--><ol class="cafelijst" id="ontdeklijst" aria-busy="true"></ol><!--/start:ontdek-->
-   <p class="ontdekvoet">Elke dag een andere greep uit zaken die online gecontroleerd zijn. Kijk voor je vertrekt even na of ze open zijn.</p>
-   <div class="cafevoet">
-    <button type="button" class="ontdekmeer" id="ontdekmeer" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>Toon zes andere</button>
-    <a href="/lijst">Bekijk alle cafés</a>
-    <a href="/kaart">Ontdek de kaart</a>
+<main id="inhoud" tabindex="-1">
+ <div class="wrap">
+  <section class="blok kaartvandaag" id="ontdek" aria-labelledby="ontdekkop">
+   <div class="blokkop">
+    <p class="bovenkop">De kaart van vandaag</p>
+    <h2 id="ontdekkop">Zes cafés, elke dag zes andere</h2>
+    <p class="kolintro">Uit de gecontroleerde zaken met een volledig verhaal. Morgen schuift de kaart door.</p>
    </div>
-   <p class="sr" id="ontdekstatus" role="status"></p>
+   <div class="blokinhoud">
+    <!--start:ontdek--><ol class="bierkaart" id="ontdeklijst" aria-busy="true"></ol><!--/start:ontdek-->
+    <div class="cafevoet">
+     <button type="button" class="ontdekmeer" id="ontdekmeer" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>Toon zes andere</button>
+    </div>
+    <p class="sr" id="ontdekstatus" role="status"></p>
+   </div>
   </section>
 
-  <div class="op-rest" id="op-rest">
-   <!--oppad:meer--><ul class="op-meer" id="op-meer" aria-label="Meer uitstappen en verhalen" hidden></ul><!--/oppad:meer-->
-   <p class="op-alle"><a href="/oppad">Bekijk alle uitstappen en verhalen</a></p>
+  <div class="nieuwsrij">
+   <section class="pasopen" id="pasopen" aria-labelledby="pasopenkop" hidden>
+    <div class="nieuwskop"><h2 id="pasopenkop">Pas open</h2><p class="kolintro">Nieuw of heropend, de recentste eerst.</p></div>
+    <ol class="pasopenlijst" id="pasopenlijst"></ol>
+    <p class="pasopenmeer" id="pasopenmeerp" hidden><button type="button" class="ontdekmeer" id="pasopenmeer" aria-expanded="false" aria-controls="pasopenlijst">Nog <span id="pasopenaantal"></span> zaken die pas open zijn</button></p>
+   </section>
+   <section class="binnenkortblok" id="binnenkort" aria-labelledby="binnenkortkop" hidden>
+    <h2 id="binnenkortkop">Binnenkort open</h2>
+    <ol class="vertrekbord" id="binnenkortlijst"></ol>
+    <p class="pasopenmeer" id="binnenkortmeerp" hidden><button type="button" class="ontdekmeer" id="binnenkortmeer" aria-expanded="false" aria-controls="binnenkortlijst">Toon alle <span id="binnenkortaantal"></span></button></p>
+   </section>
   </div>
  </div>
 
- <section class="hulp" aria-labelledby="hulpkop">
-  <h2 id="hulpkop" class="sr">Handige hulpmiddelen</h2>
-  <ul>
-   <li><a href="/gemeenten"><span class="hulpnaam">Cafés per gemeente</span><span class="hulptekst">Je eigen dorp of stad, met deelgemeenten en verdwenen cafés.</span></a></li>
-   <li><a href="/afspreken"><span class="hulpnaam">Afspreken in het midden</span><span class="hulptekst">Vind een café dat voor iedereen handig ligt.</span></a></li>
-   <li><a href="/kaart#buurt"><span class="hulpnaam">Cafés in de buurt</span><span class="hulptekst">Ontdek een adres dichtbij.</span></a></li>
-  </ul>
+ <section class="band opband" id="oppad" aria-labelledby="oppadkop">
+  <div class="wrap">
+   <div class="opbandkop"><h2 id="oppadkop">Op pad</h2><p class="kolintro">Uitstappen en caféverhalen, zoals in de weekendbijlage.</p><a class="opalle" href="/oppad">Alle verhalen</a></div>
+   <div class="opraster">
+    <!--oppad:uitgelicht--><div class="op-uitgelicht" id="op-uitgelicht" aria-busy="true"></div><!--/oppad:uitgelicht-->
+    <!--oppad:meer--><ul class="op-meer" id="op-meer" aria-label="Meer uitstappen en verhalen" hidden></ul><!--/oppad:meer-->
+   </div>
+  </div>
  </section>
 
- <section class="pasopen" id="pasopen" aria-labelledby="pasopenkop" hidden>
-  <h2 id="pasopenkop">Pas open</h2>
-  <p class="kolintro">Cafés die net de deur openden, en kroegen die na een tijd dicht weer open zijn.</p>
-  <ol class="pasopenlijst" id="pasopenlijst"></ol>
-  <p class="pasopenmeer" id="pasopenmeerp" hidden><button type="button" class="ontdekmeer" id="pasopenmeer" aria-expanded="false" aria-controls="pasopenlijst">Toon alle <span id="pasopenaantal"></span></button></p>
+ <section class="band rondeband verhalen" id="verhalen" aria-labelledby="verhalenkop" hidden>
+  <div class="wrap">
+   <div class="blokkop"><p class="bovenkop">Laatste ronde</p><h2 id="verhalenkop">Uit het archief</h2></div>
+   <div class="blokinhoud" id="ronde"></div>
+   <p class="sr" id="rondestatus" role="status"></p>
+  </div>
  </section>
 
- <section class="pasopen binnenkortblok" id="binnenkort" aria-labelledby="binnenkortkop" hidden>
-  <h2 id="binnenkortkop">Binnenkort open</h2>
-  <p class="kolintro">Cafés waarvan de opening of heropening aangekondigd is. Ze staan in de gids, maar je kunt er nog niet binnen.</p>
-  <ol class="pasopenlijst" id="binnenkortlijst"></ol>
-  <p class="pasopenmeer" id="binnenkortmeerp" hidden><button type="button" class="ontdekmeer" id="binnenkortmeer" aria-expanded="false" aria-controls="binnenkortlijst">Toon alle <span id="binnenkortaantal"></span></button></p>
- </section>
-
- <section class="verhalen" id="verhalen" aria-labelledby="verhalenkop" hidden>
-  <h2 id="verhalenkop">Verhalen van aan de toog</h2>
-  <div id="ronde"></div>
-  <p class="sr" id="rondestatus" role="status"></p>
- </section>
-
- <!--start:provincies--><section class="provincies" id="provincies" aria-labelledby="provkop" hidden>
-  <h2 id="provkop">Per provincie</h2>
-  <ul class="provlijst" id="provlijst"></ul>
-  <p class="provvoet"><a href="/gemeenten">Alle gemeenten per provincie</a></p>
- </section><!--/start:provincies-->
+ <div class="wrap">
+  <!--start:provincies--><section class="provincies" id="provincies" aria-labelledby="provkop" hidden>
+   <h2 id="provkop">Per provincie</h2>
+   <ul class="provlijst" id="provlijst"></ul>
+   <p class="provvoet"><a href="/gemeenten">Alle gemeenten per provincie</a></p>
+  </section><!--/start:provincies-->
+ </div>
 </main>
 
 <footer class="voet">
@@ -155,6 +175,6 @@
 
 <script>const BIJGEWERKT = "11 september 2026";</script>
 <script src="assets/oppad.js?v=selectie-20261026"></script>
-<script src="assets/start.js?v=fix-20261213"></script>
+<script src="assets/start.js?v=ontwerp-20261214"></script>
 </body>
 </html>
