@@ -615,7 +615,9 @@ def meldformulier(d, naam_gem, dicht):
         '<p class="meldstatus" role="status" aria-live="polite"></p>'
         '<p class="meldnoot">We krijgen alleen wat je hier invult en gebruiken het om de gids bij te werken. '
         f'<a href="/privacy#melden">Privacy</a> · liever mailen? <a href="mailto:{CONTACT}">{CONTACT}</a></p>'
-        '</div></form></section>')
+        '</div></form>'
+        + ('' if dicht else '<p class="meldnoot"><a href="/voor-cafes">Is dit jouw café?</a></p>')
+        + '</section>')
 
 
 ICOON_PEN = ('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4"'
@@ -1167,7 +1169,7 @@ def pagina(d, buren):
 
 <footer class="voet">
  <div class="wrap">
-  <nav aria-label="Onderaan"><a href="/">Start</a><a href="/oppad">Op pad</a><a href="/lijst">Alle cafés</a><a href="/kaart">Kaart</a><a href="/afspreken">Afspreken</a><a href="/gemeenten">Gemeenten</a><a href="/over">Over</a><a href="/privacy">Privacy</a></nav>
+  <nav aria-label="Onderaan"><a href="/">Start</a><a href="/oppad">Op pad</a><a href="/lijst">Alle cafés</a><a href="/kaart">Kaart</a><a href="/afspreken">Afspreken</a><a href="/gemeenten">Gemeenten</a><a href="/voor-cafes">Voor cafés</a><a href="/over">Over</a><a href="/privacy">Privacy</a></nav>
   <p>Kroeg &amp; Karaf, de gids voor schoon volk en dorstige zielen</p>
  </div>
 </footer>
@@ -1440,7 +1442,7 @@ def gemeente_pagina(g):
 
 <footer class="voet">
  <div class="wrap">
-  <nav aria-label="Onderaan"><a href="/">Start</a><a href="/oppad">Op pad</a><a href="/lijst">Alle cafés</a><a href="/kaart">Kaart</a><a href="/afspreken">Afspreken</a><a href="/gemeenten">Gemeenten</a><a href="/over">Over</a><a href="/privacy">Privacy</a></nav>
+  <nav aria-label="Onderaan"><a href="/">Start</a><a href="/oppad">Op pad</a><a href="/lijst">Alle cafés</a><a href="/kaart">Kaart</a><a href="/afspreken">Afspreken</a><a href="/gemeenten">Gemeenten</a><a href="/voor-cafes">Voor cafés</a><a href="/over">Over</a><a href="/privacy">Privacy</a></nav>
   <p>Kroeg &amp; Karaf, de gids voor schoon volk en dorstige zielen</p>
  </div>
 </footer>
@@ -1531,7 +1533,7 @@ def gemeenten_overzicht(gemeenten):
 
 <footer class="voet">
  <div class="wrap">
-  <nav aria-label="Onderaan"><a href="/">Start</a><a href="/oppad">Op pad</a><a href="/lijst">Alle cafés</a><a href="/kaart">Kaart</a><a href="/afspreken">Afspreken</a><a href="/gemeenten">Gemeenten</a><a href="/over">Over</a><a href="/privacy">Privacy</a></nav>
+  <nav aria-label="Onderaan"><a href="/">Start</a><a href="/oppad">Op pad</a><a href="/lijst">Alle cafés</a><a href="/kaart">Kaart</a><a href="/afspreken">Afspreken</a><a href="/gemeenten">Gemeenten</a><a href="/voor-cafes">Voor cafés</a><a href="/over">Over</a><a href="/privacy">Privacy</a></nav>
   <p>Kroeg &amp; Karaf, de gids voor schoon volk en dorstige zielen</p>
  </div>
 </footer>
@@ -1690,7 +1692,7 @@ def provincie_pagina(pv, provincies):
 
 <footer class="voet">
  <div class="wrap">
-  <nav aria-label="Onderaan"><a href="/">Start</a><a href="/oppad">Op pad</a><a href="/lijst">Alle cafés</a><a href="/kaart">Kaart</a><a href="/afspreken">Afspreken</a><a href="/gemeenten">Gemeenten</a><a href="/over">Over</a><a href="/privacy">Privacy</a></nav>
+  <nav aria-label="Onderaan"><a href="/">Start</a><a href="/oppad">Op pad</a><a href="/lijst">Alle cafés</a><a href="/kaart">Kaart</a><a href="/afspreken">Afspreken</a><a href="/gemeenten">Gemeenten</a><a href="/voor-cafes">Voor cafés</a><a href="/over">Over</a><a href="/privacy">Privacy</a></nav>
   <p>Kroeg &amp; Karaf, de gids voor schoon volk en dorstige zielen</p>
  </div>
 </footer>
@@ -2117,7 +2119,7 @@ def main():
     # Sitemap-index met drie delen, zodat Search Console per soort pagina toont wat
     # geindexeerd raakt. Cafepagina's alleen als ze open zijn en een echte Info hebben;
     # gesloten zaken blijven als archief bereikbaar via de gemeentepagina's.
-    vast = ([f'{ORIGIN}/', f'{ORIGIN}/lijst', f'{ORIGIN}/kaart', f'{ORIGIN}/afspreken', f'{ORIGIN}/over', f'{ORIGIN}/oppad']
+    vast = ([f'{ORIGIN}/', f'{ORIGIN}/lijst', f'{ORIGIN}/kaart', f'{ORIGIN}/afspreken', f'{ORIGIN}/over', f'{ORIGIN}/voor-cafes', f'{ORIGIN}/oppad']
             + [ORIGIN + a['url'] for a in A.laad(SITE)])
     paginas = [(u, '') for u in vast] + ([(f'{ORIGIN}/gemeenten', '')] if gemeenten else [])
     gem = [(f'{ORIGIN}/{g["u"]}/', max((laatst_gewijzigd(d) for d in g['leden']), default=''))

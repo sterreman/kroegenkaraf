@@ -380,3 +380,14 @@ h2::before{content:"";width:34px;height:5px;background:var(--roest)}
 /* raakvlakken van minstens 44 px: kruimelpad, melden, links in de inhoudsopgave */
 .kruimel a{display:inline-flex;align-items:flex-end;min-height:44px;box-sizing:border-box}
 .meldopen{min-height:44px}
+
+/* ---- Voor cafés: het formulier voor uitbaters ---- */
+.uitbaterform{max-width:560px}
+.uitbaterform .keuzes{margin:0;padding:0;border:0}
+.uitbaterform .keuzes legend{padding:0}
+.uitbaterform .keuzes label{display:flex;align-items:center;gap:10px;min-height:44px;font-family:var(--kop);font-stretch:90%;font-size:16px;color:var(--inkt);cursor:pointer}
+.uitbaterform .keuzes input{width:20px;height:20px;margin:0;accent-color:var(--roest)}
+.uitbaterform textarea{min-height:5.5em;resize:vertical}
+.uitbaterform.verstuurd>*:not(.meldstatus){display:none}
+.meldknop{min-height:44px}
+

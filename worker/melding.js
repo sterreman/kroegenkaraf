@@ -4,7 +4,8 @@
    eerst hier langs (run_worker_first in wrangler.jsonc); al de rest serveert
    Cloudflare rechtstreeks uit de bestanden.
 
-   POST /api/melding komt van het formulier onderaan elke cafepagina, en met
+   POST /api/melding komt van het formulier onderaan elke cafepagina, met
+   soort=uitbater van het formulier op /voor-cafes, en met
    soort=ontbreekt van het tipformulier onder de lijst (een zaak die nog niet in
    de gids staat; zonder slug, wel met naam en gemeente). De melding
    gaat als mail naar de redactie, via de send_email-binding van Cloudflare Email
@@ -145,6 +146,7 @@ async function melding(request, env) {
   }
 
   if (veld('soort', 20) === 'ontbreekt') return tip(request, env, veld);
+  if (veld('soort', 20) === 'uitbater') return uitbater(request, env, veld);
 
   const soort = SOORTEN[veld('soort', 20)];
   const zaak = veld('zaak', 200);
@@ -228,6 +230,59 @@ async function tip(request, env, veld) {
     return antwoord(request, 502, `Versturen lukte niet. Probeer later opnieuw of mail ons op ${CONTACT}.`, '', '/lijst');
   }
   return antwoord(request, 200, 'Bedankt voor de tip! We zoeken het uit.', '', '/lijst');
+}
+
+/* Het formulier op /voor-cafes: een uitbater (of iemand anders) meldt een café
+   aan, kondigt een opening aan, verbetert iets of meldt een sluiting. Naam en
+   gemeente zijn nodig, de rest mag leeg. Wie zonder javascript verstuurt, gaat
+   terug naar /voor-cafes. */
+const WAT = {
+  aanmelden: 'Aanmelding',
+  opening: 'Opening',
+  verbeteren: 'Correctie',
+  sluiting: 'Sluiting',
+};
+async function uitbater(request, env, veld) {
+  const terug = '/voor-cafes';
+  const wat = WAT[veld('wat', 20)] || WAT.aanmelden;
+  const naam = veld('zaak', 200);
+  const gemeente = veld('gemeente', 200);
+  const datum = veld('datum', 60);
+  const bericht = veld('bericht', MAX_BERICHT);
+  const mail = veld('mail', 200);
+  if (!naam || !gemeente) {
+    return antwoord(request, 400, 'Vul de naam van het café en de gemeente in.', '', terug);
+  }
+  if (wat === 'Correctie' && !bericht) {
+    return antwoord(request, 400, 'Schrijf in een paar woorden wat er niet klopt.', '', terug);
+  }
+  if (mail && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(mail)) {
+    return antwoord(request, 400, 'Dat e-mailadres lijkt niet te kloppen. Laat het leeg als je geen antwoord nodig hebt.', '', terug);
+  }
+  if (!env.MELDING_AAN || !env.MELDER) {
+    return antwoord(request, 503, `Het meldpunt is even niet bereikbaar. Mail ons op ${CONTACT}.`, '', terug);
+  }
+  const kort = x => x.replace(/\s+/g, ' ');
+  const onderwerp = `Voor cafés, ${wat.toLowerCase()}: ${kort(naam)}, ${kort(gemeente)}`;
+  const tekst = [
+    onderwerp,
+    '',
+    `Naam: ${kort(naam)}`,
+    `Gemeente: ${kort(gemeente)}`,
+    wat === 'Opening' ? `Datum: ${kort(datum) || '(niet opgegeven)'}` : '',
+    '',
+    bericht || '(geen toelichting)',
+    '',
+    mail ? `Antwoorden kan: ${mail}` : 'Geen e-mailadres opgegeven.',
+  ].filter((r, i, a) => r !== '' || a[i - 1] !== '').join('\n');
+  try {
+    await env.MELDER.send(new EmailMessage(VAN, env.MELDING_AAN,
+      mime({ van: VAN, aan: env.MELDING_AAN, antwoordAan: mail, onderwerp, tekst })));
+  } catch (err) {
+    console.error('uitbater niet verstuurd', err);
+    return antwoord(request, 502, `Versturen lukte niet. Probeer later opnieuw of mail ons op ${CONTACT}.`, '', terug);
+  }
+  return antwoord(request, 200, 'Bedankt! Ik kijk het na.', '', terug);
 }
 
 async function foto(request, env) {
@@ -386,7 +441,7 @@ function antwoord(request, status, tekst, slug, naar) {
 <style>body{margin:0;background:#fbf7f0;color:#132738;font:18px/1.5 Georgia,serif}
 main{max-width:560px;margin:12vh auto;padding:0 24px}h1{font-size:28px;line-height:1.15}
 a{color:#b0391a;text-underline-offset:4px}</style></head><body><main>
-<h1>${esc(tekst)}</h1><p><a href="${terug}">${terug === '/lijst' ? 'Terug naar de lijst' : 'Terug naar de pagina'}</a></p></main></body></html>`;
+<h1>${esc(tekst)}</h1><p><a href="${terug}">${terug === '/lijst' ? 'Terug naar de lijst' : terug === '/voor-cafes' ? 'Terug naar Voor cafés' : 'Terug naar de pagina'}</a></p></main></body></html>`;
   return new Response(html, {
     status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
   });

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#132738">
+<title>Voor cafés | Kroeg &amp; Karaf</title>
+<meta name="description" content="Voor uitbaters: hoe een café in Kroeg &amp; Karaf komt, hoe je een opening, fout of sluiting meldt en een foto instuurt. Betalen kan niet.">
+<link rel="canonical" href="https://kroegenkaraf.be/voor-cafes">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/assets/site.webmanifest">
+<script src="/assets/sw-registreer.js" defer></script>
+<meta name="apple-mobile-web-app-title" content="Kroeg &amp; Karaf">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<link rel="stylesheet" href="/assets/cafe.css?v=voorcafes-20261214">
+<script src="/assets/voorcafes.js?v=20261214" defer></script>
+</head>
+<body class="cafepagina tekstpagina">
+<a class="naarinhoud" href="#inhoud">Naar de inhoud</a>
+<header class="balk">
+ <div class="wrap">
+  <a class="merk" href="/"><img src="/assets/logo.png" alt="Kroeg &amp; Karaf, naar de startpagina" width="760" height="575"></a>
+  <p class="merkzin">Voor schoon volk en dorstige zielen</p>
+  <nav class="hoofdnav" aria-label="Kroeg &amp; Karaf"><a href="/oppad">Op pad</a><a href="/lijst">Alle cafés</a><a href="/kaart">Kaart</a><a href="/gemeenten">Gemeenten</a><a href="/afspreken">Afspreken</a></nav>
+ </div>
+</header>
+
+<main id="inhoud">
+ <div class="kop">
+  <div class="wrap">
+   <h1>Voor cafés</h1>
+   <p class="ondertitel">Je café staat in de gids, of je wil dat het erin komt. Dit moet je weten.</p>
+  </div>
+ </div>
+
+ <div class="wrap leeskolom">
+  <section id="betalen">
+   <h2>Betalen kan niet</h2>
+   <p>Er zijn geen betaalde vermeldingen, geen sponsors en geen brouwerijpartners. Een café staat in de gids omdat het erin hoort. Je kunt je pagina ook niet zelf beheren. Wat er staat, steunt op wat openbaar over je zaak te vinden is: je eigen website en sociale media, de lokale pers, erfgoedbronnen. Klopt er iets niet, dan pas ik het aan.</p>
+  </section>
+
+  <section id="erin">
+   <h2>Zo kom je erin</h2>
+   <p>De vraag is eenvoudig: kun je zonder reservatie binnenstappen en gewoon iets drinken? Dan hoort je zaak erbij, van dorpskroeg tot cocktailbar. Een eetcafé of brasserie kan, zolang je er ook welkom bent voor alleen een pint. Een brouwerij met proeflokaal of taproom ook. Restaurants niet.</p>
+   <p>Geef de naam en de gemeente door met het formulier hieronder. Ik kijk na of de zaak open is en neem ze op in de gids.</p>
+  </section>
+
+  <section id="opening">
+   <h2>Je gaat open of heropent</h2>
+   <p>Laat de datum weten. Een opening in de komende drie maanden komt op de startpagina onder Binnenkort open, en na de opening een tijd onder Pas open. Een nieuwe uitbater of een nieuwe naam hoort er ook bij: het verhaal van het café loopt gewoon verder.</p>
+  </section>
+
+  <section id="fout">
+   <h2>Er klopt iets niet</h2>
+   <p>Een verkeerd adres, een oude naam, een fout in het verhaal: meld het hieronder, of met het formulier onderaan de pagina van je café. Ik kijk het na en pas het aan. Stopt je café, laat het dan ook weten. Gesloten zaken blijven in de gids als archief, met hun verhaal.</p>
+  </section>
+
+  <section id="foto">
+   <h2>Een foto sturen</h2>
+   <p>Graag. Een foto van de gevel, de toog of het interieur maakt je pagina af. Stuur ze in via de knop op de pagina van je café. Stuur alleen foto&#39;s die je zelf maakte of waarvan je de rechten hebt, en vraag toestemming aan wie herkenbaar in beeld staat. Ik bekijk elke foto voor ze online komt. Alle foto&#39;s krijgen dezelfde warme toon, zodat de gids één geheel blijft.</p>
+  </section>
+
+  <section id="niet">
+   <h2>Wat er niet in komt</h2>
+   <p>Openingsuren, prijzen en activiteiten. Die veranderen te vaak om ze betrouwbaar bij te houden. Je pagina verwijst voor de uren naar Google Maps, en naar je eigen website of Facebook als die er is. Hou die dus goed bij: daar kijken bezoekers.</p>
+  </section>
+
+  <section id="laat-weten" aria-labelledby="formkop">
+   <h2 id="formkop">Laat iets weten</h2>
+   <form class="uitbaterform kkform" action="/api/melding" method="post">
+    <input type="hidden" name="soort" value="uitbater">
+    <fieldset class="keuzes">
+     <legend class="veldlabel">Wat wil je doen?</legend>
+     <label><input type="radio" name="wat" value="aanmelden" checked> Een café aanmelden</label>
+     <label><input type="radio" name="wat" value="opening"> Een opening aankondigen</label>
+     <label><input type="radio" name="wat" value="verbeteren"> Iets verbeteren</label>
+     <label><input type="radio" name="wat" value="sluiting"> Een sluiting melden</label>
+    </fieldset>
+    <label class="veldlabel" for="unaam">Naam van het café</label>
+    <input id="unaam" name="zaak" type="text" maxlength="200" required autocomplete="organization">
+    <label class="veldlabel" for="ugemeente">Gemeente</label>
+    <input id="ugemeente" name="gemeente" type="text" maxlength="200" required autocomplete="off">
+    <div class="alleenopening">
+     <label class="veldlabel" for="udatum">Datum van de opening <span>mag leeg</span></label>
+     <input id="udatum" name="datum" type="text" maxlength="60" autocomplete="off" placeholder="bijvoorbeeld 16 januari, of begin maart">
+    </div>
+    <label class="veldlabel" for="ubericht">Wat moet ik weten? <span>mag leeg</span></label>
+    <textarea id="ubericht" name="bericht" rows="4" maxlength="3000"></textarea>
+    <label class="veldlabel" for="umail">Je e-mailadres <span>alleen als ik iets mag terugvragen</span></label>
+    <input id="umail" name="mail" type="email" maxlength="200" autocomplete="email">
+    <div class="hp" aria-hidden="true"><label>Laat dit leeg <input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <input type="hidden" name="t" value="">
+    <button type="submit" class="meldknop">Verstuur</button>
+    <p class="meldstatus" role="status" aria-live="polite"></p>
+    <p class="meldnoot">Ik krijg alleen wat je hier invult en gebruik het om de gids bij te werken. <a href="/privacy#melden">Privacy</a> · liever mailen? <a href="mailto:info@kroegenkaraf.be">info@kroegenkaraf.be</a></p>
+   </form>
+  </section>
+ </div>
+</main>
+
+<footer class="voet">
+ <div class="wrap">
+  <nav aria-label="Onderaan"><a href="/">Start</a><a href="/oppad">Op pad</a><a href="/lijst">Alle cafés</a><a href="/kaart">Kaart</a><a href="/afspreken">Afspreken</a><a href="/gemeenten">Gemeenten</a><a href="/voor-cafes" aria-current="page">Voor cafés</a><a href="/over">Over</a><a href="/privacy">Privacy</a></nav>
+  <p>Kroeg &amp; Karaf, de gids voor schoon volk en dorstige zielen</p>
+ </div>
+</footer>
+</body>
+</html>
