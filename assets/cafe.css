@@ -391,3 +391,11 @@ h2::before{content:"";width:34px;height:5px;background:var(--roest)}
 .uitbaterform.verstuurd>*:not(.meldstatus){display:none}
 .meldknop{min-height:44px}
 
+/* ---- de controle: wat er nagekeken is, en de kop boven het verhaal ---- */
+.controle.bevonden{margin-top:10px}
+.controle.bevonden strong{display:block;font-family:var(--kop);font-stretch:85%;font-weight:800;font-size:16px;color:var(--roest-licht)}
+.controle.bevonden span{display:block;margin-top:2px;font-size:14px}
+.tekstkop{display:block;margin:0 0 12px;font-family:var(--kop);font-weight:700;font-stretch:85%;font-size:14px;
+ letter-spacing:.12em;text-transform:uppercase;color:var(--roest-tekst)}
+.tekstkop::before{content:none}
+

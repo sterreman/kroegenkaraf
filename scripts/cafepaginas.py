@@ -532,7 +532,7 @@ ICOON_DEEL = ('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5
               '<circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/>'
               '<path d="m8.3 13.3 7.4 4.4M15.7 6.3l-7.4 4.4"/></svg>')
 
-VERSIE = 'fix-20261213'
+VERSIE = 'cafe-20261214'
 
 ICOON_WEB = ('<svg class="lijn" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/>'
              '<path d="M2.8 12h18.4M12 2.8c2.6 2.6 3.8 5.7 3.8 9.2s-1.2 6.6-3.8 9.2c-2.6-2.6-3.8-5.7-3.8-9.2'
@@ -641,8 +641,10 @@ def status_blok(d):
     if d.get('s') != 'Geverifieerd':
         return ('<p class="controle">Status nog te bevestigen. Controleer voor je bezoek of de '
                 'zaak nog open is.</p>')
-    zaak = ('Zaak online gecontroleerd' + (f' op {e(datum(d["v"]))}' if d.get('v') else '') + '.')
-    return f'<p class="controle">{zaak}</p>'
+    # Zeg wat er nagekeken is, niet alleen dat er iets nagekeken is.
+    wanneer = f'Open bevonden op {e(datum(d["v"]))}' if d.get('v') else 'Open bevonden bij de laatste controle'
+    return (f'<p class="controle bevonden"><strong>{wanneer}</strong>'
+            '<span>Nagekeken via Google Maps en andere openbare bronnen.</span></p>')
 
 
 ZIN = re.compile(r"(?<=[a-zà-ÿ0-9)]{2}[.!?])\s+(?=[A-ZÀ-Ý'‘])")
@@ -1096,7 +1098,9 @@ def pagina(d, buren):
                  '<a href="#melden" data-meld="ligging">stuur ons de juiste plek</a>.</p></section>')
         leaflet = leaflet_js = ''
 
-    tekstblok = f'<div class="tekst">{tekst}</div>' if tekst else ''
+    # De rest van het verhaal krijgt een kop die zegt waarvoor het er staat.
+    tekstkop = 'Het verhaal' if dicht else 'Waarom binnenstappen'
+    tekstblok = (f'<div class="tekst"><h2 class="tekstkop">{tekstkop}</h2>{tekst}</div>' if tekst else '')
     romp = (f'<div class="romp wrap{" zonderbuurt" if not buurt else ""}">'
             f'<div class="hoofdkolom">{tekstblok}{verhaalblok(d)}{kaart}{bijdrage}{sinds}</div>'
             f'{buurt}</div>')
