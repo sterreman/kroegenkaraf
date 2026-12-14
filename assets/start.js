@@ -1,6 +1,7 @@
-/* De startpagina. Zes zaken om te ontdekken (met een knop voor zes andere), de tegel Pas open, de artikels van Op pad
-   uit assets/oppad.json (via oppad.js), en de provincies;
-   de zoekbalk is een gewoon formulier naar /lijst.
+/* De startpagina. Bovenaan de zoekzin ("Ik ben in ... en heb zin in ..."), die een
+   gewoon formulier naar /lijst is; daaronder de kaart van vandaag (zes zaken, met een
+   knop voor zes andere), Pas open en Binnenkort open, de artikels van Op pad uit
+   assets/oppad.json (via oppad.js), de laatste ronde en de provincies.
 
    Alles komt uit data/start.json, dat cafepaginas.py bij de bouw maakt: een paar
    kilobyte in plaats van de hele zaken.json. Ontbreekt dat bestand (een lokale
@@ -152,19 +153,18 @@ function tekenRonde(pool, rooster) {
   const teken = () => {
     const d = kiesRonde(verder);
     $('ronde').innerHTML = `<div class="ronde">`
-      + `<span class="rkop">Laatste ronde</span>`
-      + (d.foto ? `<img class="rfoto" src="fotos/${esc(d.foto)}-klein.avif" alt="" width="64" height="64" loading="lazy" decoding="async">` : '')
+      + (d.foto ? `<img class="rfoto" src="fotos/${esc(d.foto)}-klein.avif" alt="" width="88" height="88" loading="lazy" decoding="async">` : '')
       + `<h3 class="rnaam"><a href="/${esc(d.u)}/">${esc(d.n)}</a></h3>`
-      + `<span class="rplaats">${esc(d.g || d.p)} · ${esc(sluiting(d.z).tekst)}</span>`
+      + `<p class="rplaats">${esc(d.g || d.p)} · ${esc(sluiting(d.z).tekst)}</p>`
       + `<p class="rreden">${esc(d.k || eersteZin(d.i))}</p>`
       + `<p class="racties"><a href="/${esc(d.u)}/">Lees het verhaal</a>`
       + (d.oproep ? `<a href="${esc(d.oproep)}">Ken je dit café? Stuur je eigen oude foto</a>` : '')
-      + '</p>'
-      + (d.buur ? `<p class="rbuur">Een ander café in de buurt: <a href="/${esc(d.buur.u)}/">${esc(d.buur.n)}</a>`
-        + ` <span>(${esc(d.buur.a)}${d.buur.g && d.buur.g !== d.g ? ', ' + esc(d.buur.g) : ''})</span></p>` : '')
-      + (kand.length > 1 ? `<p class="rander"><button type="button" id="rondeander">`
+      + (kand.length > 1 ? `<button type="button" id="rondeander">`
         + `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>`
-        + `Een ander verdwenen café</button></p>` : '')
+        + `Een ander verdwenen café</button>` : '')
+      + '</p>'
+      + (d.buur ? `<p class="rbuur">Nog open in de buurt: <a href="/${esc(d.buur.u)}/">${esc(d.buur.n)}</a>`
+        + ` <span>(${esc(d.buur.a)}${d.buur.g && d.buur.g !== d.g ? ', ' + esc(d.buur.g) : ''})</span></p>` : '')
       + '</div>';
     $('verhalen').hidden = false;
     const knop = $('rondeander');
@@ -205,67 +205,82 @@ function binnenkortPool(rij) {
 }
 
 function pasOpenPool(rij) {
-  const nu = new Date(), grens = nu.getFullYear() * 12 + nu.getMonth() - PAS_OPEN_MAANDEN;
+  const nu = new Date(), deze = nu.getFullYear() * 12 + nu.getMonth(), grens = deze - PAS_OPEN_MAANDEN;
+  /* een (her)opening in een latere maand is nog niet "pas open": die hoort bij Binnenkort open */
   return (rij || []).filter(d => {
     const m = /^(\d{4})-(\d{2})$/.exec(d.sinds || '');
-    return d.u && m && (+m[1] * 12 + (+m[2] - 1)) > grens;
+    const maand = m ? +m[1] * 12 + (+m[2] - 1) : 0;
+    return d.u && m && maand > grens && maand <= deze;
   });
 }
 
+const MND_KORT = ['JAN', 'FEB', 'MRT', 'APR', 'MEI', 'JUN', 'JUL', 'AUG', 'SEP', 'OKT', 'NOV', 'DEC'];
+
+/* Pas open: soort en maand bovenaan, dan naam, plaats en een korte tekst.
+   Binnenkort open: als een vertrekbord, de datum groot vooraan. */
 function pasOpenKaart(d) {
-  if (d._tekst) return `<li class="cafekaart binnenkort${d.foto ? ' metfoto' : ''}"><a href="/${esc(d.u)}/">`
-    + `<span class="pasdatum"><b>${d._vroeg ? 'Opent' : 'Aangekondigd'}</b> ${esc(d._tekst)}</span>`
-    + (d.foto ? `<span class="cafefoto"><img src="fotos/${esc(d.foto)}-klein.avif" alt="" width="92" height="92" loading="lazy" decoding="async"></span>` : '')
-    + `<span class="cafenaam">${esc(d.n)}</span>`
-    + `<span class="cafeplaats">${esc(d.g || d.p)}</span>`
-    + `<span class="caferede">${esc(kortAf(d.k || eersteZin(d.i), 115))}</span></a></li>`;
+  if (d._tekst) {
+    const b = d._begin, metDag = /^\d{4}-\d{2}-\d{2}$/.test(d.op || '');
+    const datum = metDag ? `${b.getDate()}<span>${MND_KORT[b.getMonth()]}</span>` : MND_KORT[b.getMonth()];
+    return `<li class="vertrek${d._vroeg ? '' : ' aangekondigd'}"><span class="vdatum" aria-hidden="true">${datum}</span>`
+      + `<span class="vlijf"><a class="vnaam" href="/${esc(d.u)}/">${esc(d.n)}</a>`
+      + `<span class="vplaats"><span class="sr">${d._vroeg ? 'Opent' : 'Aangekondigd'} ${esc(d._tekst)}. </span>`
+      + `${esc(d.g || d.p)}${d._vroeg ? '' : ' · aangekondigd, nog niet bevestigd'}</span></span></li>`;
+  }
   const [j, m] = d.sinds.split('-');
   const wat = d.soort === 'heropend' ? 'Heropend' : 'Nieuw';
-  return `<li class="cafekaart${d.foto ? ' metfoto' : ''}"><a href="/${esc(d.u)}/">`
-    + `<span class="pasdatum"><b>${wat}</b> ${MAANDEN[+m - 1]} ${j}</span>`
-    + (d.foto ? `<span class="cafefoto"><img src="fotos/${esc(d.foto)}-klein.avif" alt="" width="92" height="92" loading="lazy" decoding="async"></span>` : '')
-    + `<span class="cafenaam">${esc(d.n)}</span>`
-    + `<span class="cafeplaats">${esc(d.g || d.p)}</span>`
-    + `<span class="caferede">${esc(kortAf(d.k || eersteZin(d.i), 115))}</span></a></li>`;
+  return `<li class="pas"><p class="pasdatum"><b>${wat}</b> · ${MAANDEN[+m - 1]} ${j}</p>`
+    + `<a class="pasnaam" href="/${esc(d.u)}/">${esc(d.n)}</a>`
+    + `<p class="pasplaats">${esc(d.g || d.p)}</p>`
+    + `<p class="pastekst">${esc(kortAf(d.k || eersteZin(d.i), 115))}</p></li>`;
 }
 
-/* Twee blokken met dezelfde opbouw: Pas open (sectie 'pasopen') en Binnenkort open
-   (sectie 'binnenkort'). Elk toont er eerst zes, met een knop voor de rest. */
-function tekenKaartjes(sectie, pool) {
+/* Twee blokken naast elkaar: Pas open (sectie 'pasopen') en Binnenkort open
+   (sectie 'binnenkort'). Elk toont er eerst een paar, met een knop voor de rest. */
+function tekenKaartjes(sectie, pool, per) {
   if (!pool.length) return;
   const lijst = $(sectie + 'lijst');
-  lijst.innerHTML = pool.slice(0, ZES).map(pasOpenKaart).join('');
+  lijst.innerHTML = pool.slice(0, per).map(pasOpenKaart).join('');
   $(sectie).hidden = false;
-  if (pool.length > ZES) {
+  if (pool.length > per) {
     const knop = $(sectie + 'meer');
-    $(sectie + 'aantal').textContent = pool.length;
+    $(sectie + 'aantal').textContent = sectie === 'pasopen' ? pool.length - per : pool.length;
     $(sectie + 'meerp').hidden = false;
     knop.addEventListener('click', () => {
-      lijst.insertAdjacentHTML('beforeend', pool.slice(ZES).map(pasOpenKaart).join(''));
+      lijst.insertAdjacentHTML('beforeend', pool.slice(per).map(pasOpenKaart).join(''));
       knop.setAttribute('aria-expanded', 'true');
       $(sectie + 'meerp').hidden = true;
-      const eerste = lijst.children[ZES] && lijst.children[ZES].querySelector('a');
+      const eerste = lijst.children[per] && lijst.children[per].querySelector('a');
       if (eerste) eerste.focus({preventScroll: true});
     });
   }
 }
 
 function tekenPasOpen(rij, komend) {
-  tekenKaartjes('pasopen', pasOpenPool(rij));
+  tekenKaartjes('pasopen', pasOpenPool(rij), 4);
   /* eerst wat nog moet openen, de vroegste eerst; een opening die voorbij is maar
      nog niet bevestigd, komt achteraan */
   const komt = binnenkortPool(komend);
-  tekenKaartjes('binnenkort', komt.filter(d => d._vroeg).concat(komt.filter(d => !d._vroeg)));
+  tekenKaartjes('binnenkort', komt.filter(d => d._vroeg).concat(komt.filter(d => !d._vroeg)), 5);
+}
+
+/* De kaart van vandaag als bierkaart: nummer, naam, stippellijn, plaats, en
+   eronder de soort en de korte tekst. Een foto staat klein rechts, bij elk café
+   even groot, zodat de lijst één lijst blijft. Zelfde opbouw als start_statisch
+   in cafepaginas.py. */
+function bierkaartRegel(d, i) {
+  return `<li class="bk${d.foto ? ' metfoto' : ''}"><a href="/${esc(d.u)}/">`
+    + `<span class="bknr">${String(i + 1).padStart(2, '0')}</span>`
+    + `<span class="bklijf"><span class="bkregel"><span class="bknaam">${esc(d.n)}</span>`
+    + `<span class="bkstip" aria-hidden="true"></span><span class="bkplaats">${esc(d.g || d.p)}</span></span>`
+    + `<span class="bktekst">${d.t ? `<span class="bksoort">${esc(d.t)}</span> ` : ''}`
+    + `${esc(kortAf(d.k || eersteZin(d.i), 140))}</span></span>`
+    + (d.foto ? `<img class="bkfoto" src="fotos/${esc(d.foto)}-klein.avif" alt="" width="88" height="88" loading="lazy" decoding="async">` : '')
+    + '</a></li>';
 }
 
 function tekenOntdek(keuze) {
-  const lijst = $('ontdeklijst');
-  lijst.innerHTML = keuze.map(d =>
-    `<li class="cafekaart${d.foto ? ' metfoto' : ''}"><a href="/${esc(d.u)}/">`
-    + (d.foto ? `<span class="cafefoto"><img src="fotos/${esc(d.foto)}-klein.avif" alt="" width="92" height="92" loading="lazy" decoding="async"></span>` : '')
-    + `<span class="cafenaam">${esc(d.n)}</span>`
-    + `<span class="cafeplaats">${esc(d.g || d.p)}</span>`
-    + `<span class="caferede">${esc(kortAf(d.k || eersteZin(d.i), 140))}</span></a></li>`).join('');
+  $('ontdeklijst').innerHTML = keuze.map(bierkaartRegel).join('');
 }
 
 /* Op pad: het eerste artikel groot, de volgende twee compact. Zonder artikels
@@ -330,7 +345,7 @@ function toon(start) {
   if (prov.length && !$('provlijst').children.length) {
     $('provlijst').innerHTML = prov.map(([p, n]) =>
       `<li><a href="/lijst?p=${encodeURIComponent(p)}"><span>${esc(p)}</span>`
-      + `<span class="n">${n.toLocaleString('nl-BE')}</span></a></li>`).join('');
+      + `<span class="stip" aria-hidden="true"></span><span class="n">${n.toLocaleString('nl-BE')}</span></a></li>`).join('');
     $('provincies').hidden = false;
   }
   if (start.aantal) {
@@ -347,6 +362,8 @@ function toon(start) {
         ? ' actuele zaak staat nog niet op de kaart.' : ' actuele zaken staan nog niet op de kaart.');
     }
     $('foot').textContent = t + ' Bijgewerkt ' + BIJGEWERKT + '.';
+    $('toptelling').innerHTML = `<span>${nl(open)} cafés in de gids</span>`
+      + (dicht ? `<span>${nl(dicht)} in het archief</span>` : '');
   }
 }
 
@@ -417,5 +434,97 @@ fetch('data/start.json')
       window.prompt('Kopieer deze link:', url);
     }
     setTimeout(() => { melding.textContent = ''; }, 3000);
+  });
+})();
+
+/* ---- de zoekzin -------------------------------------------------------------
+   "Ik ben in [gemeente] en heb zin in [...]": zonder javascript gewoon een
+   formulier naar /lijst?q=...&zin=... (de zin vertaalt gemeen.js naar kenmerken).
+   Met javascript:
+   - de laatst gekozen gemeente staat er de volgende keer weer (alleen in deze
+     browser, localStorage);
+   - Mijn plek vult de dichtste plaats uit de gids in. De ligging blijft in de
+     browser; de plaatsen komen uit data/plaatsen.json, pas geladen als iemand ze
+     nodig heeft;
+   - "iets anders…" opent een tekstvak. Die vraag gaat naar de assistent op /vraag,
+     doorgegeven via sessionStorage (zie ASSISTENT.md), niet via de link. */
+(function () {
+  const form = $('zin');
+  if (!form) return;
+  const gem = $('zin-g'), wat = $('zin-w'), anders = $('zinanders'), vrij = $('zin-v');
+  const melding = $('zinmelding');
+  const GEM_SLEUTEL = 'kk-gemeente';
+  try { gem.value = localStorage.getItem(GEM_SLEUTEL) || ''; } catch (e) { /* geen opslag: niet erg */ }
+
+  let plaatsen = null;
+  const laadPlaatsen = () => plaatsen || (plaatsen = fetch('data/plaatsen.json')
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .catch(() => { plaatsen = null; return []; }));
+  gem.addEventListener('focus', () => {
+    laadPlaatsen().then(rij => {
+      const lijst = $('zin-plaatsen');
+      if (lijst.children.length || !rij.length) return;
+      lijst.innerHTML = rij.map(([l]) => `<option value="${esc(l)}">`).join('');
+    });
+  }, {once: true});
+
+  const toonAnders = () => {
+    anders.hidden = wat.value !== 'anders';
+    if (!anders.hidden) vrij.focus();
+  };
+  wat.addEventListener('change', toonAnders);
+  toonAnders();
+
+  const afstand = (a, b) => {
+    const r = Math.PI / 180;
+    const h = Math.sin((b[0] - a[0]) * r / 2) ** 2
+      + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin((b[1] - a[1]) * r / 2) ** 2;
+    return 12742 * Math.asin(Math.sqrt(h));
+  };
+  $('mijnplek').addEventListener('click', () => {
+    const knop = $('mijnplek');
+    if (!('geolocation' in navigator)) { melding.textContent = 'Deze browser kan je locatie niet doorgeven.'; return; }
+    knop.setAttribute('aria-busy', 'true');
+    melding.textContent = 'Even je plek zoeken…';
+    navigator.geolocation.getCurrentPosition(pos => {
+      const hier = [pos.coords.latitude, pos.coords.longitude];
+      laadPlaatsen().then(rij => {
+        knop.removeAttribute('aria-busy');
+        let best = null, bestKm = Infinity;
+        for (const [label, lat, lon] of rij) {
+          const km = afstand(hier, [lat, lon]);
+          if (km < bestKm) { best = label; bestKm = km; }
+        }
+        if (best) { gem.value = best; melding.textContent = ''; }
+        else melding.textContent = 'Je plek kon niet aan een gemeente gekoppeld worden. Typ ze zelf in.';
+      });
+    }, err => {
+      knop.removeAttribute('aria-busy');
+      melding.textContent = err.code === 1
+        ? 'Je locatie is niet gedeeld. Typ je gemeente in, of sta locatie toe voor deze site.'
+        : 'Je locatie kon niet bepaald worden. Typ je gemeente in.';
+    }, {enableHighAccuracy: false, timeout: 12000, maximumAge: 300000});
+  });
+
+  const naarAssistent = tekst => {
+    try { sessionStorage.setItem('kk-vraag', JSON.stringify({v: tekst, t: Date.now()})); } catch (e) { /* dan een lege /vraag */ }
+    location.href = '/vraag';
+  };
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const g = gem.value.trim();
+    try { if (g) localStorage.setItem(GEM_SLEUTEL, g); } catch (err) { /* niet erg */ }
+    if (wat.value === 'anders') {
+      const v = vrij.value.trim();
+      if (!v) { melding.textContent = 'Typ eerst waar je zin in hebt.'; vrij.focus(); return; }
+      naarAssistent(g && !v.toLowerCase().includes(g.toLowerCase()) ? `${v} in ${g}` : v);
+      return;
+    }
+    const u = new URLSearchParams();
+    if (g) u.set('q', g);
+    if (wat.value) u.set('zin', wat.value);
+    const s = u.toString();
+    location.href = '/lijst' + (s ? '?' + s : '');
   });
 })();

@@ -8,7 +8,28 @@ const PROV_ORDER = [];
 
 /* De statusfilter begint op '_open': gesloten zaken staan standaard niet in beeld.
    In de lijst blijven ze bereikbaar via Meer filters. */
-const f = {q: '', p: '', t: '', s: '_open', tags: []};
+const f = {q: '', p: '', t: '', s: '_open', tags: [], zin: ''};
+
+/* De zoekzin op de startpagina ("en heb zin in ..."): elke keuze is een groep
+   kenmerken of soorten, waarvan een zaak er minstens één moet hebben. Zo vindt
+   "een spelletje" zowel biljart als darts, terwijl gewone kenmerken (tag=) elk
+   apart moeten kloppen. Alleen kenmerken uit scripts/taxonomy.py. */
+const ZINNEN = {
+  terras: {label: 'een terras', tags: ['Terras', 'Groot terras', 'Verwarmd terras', 'Café met tuin', 'Aan het water']},
+  speciaal: {label: 'een trappist of iets speciaals', tags: ['Trappist', 'Speciaalbier', 'Grote bierkaart', 'Brouwerijcafé', 'Belgische bieren'], soorten: ['Biercafé']},
+  spel: {label: 'een spelletje', tags: ['Biljart', 'Darts', 'Kicker', 'Pool', 'Kaarten', 'Volksspelen']},
+  sport: {label: 'de koers of de match', tags: ['Sport op tv', 'Supporterscafé', 'Wielercafé'], soorten: ['Sportcafé']},
+  muziek: {label: 'live muziek', tags: ['Live muziek', 'Jazz', 'Rock'], soorten: ['Muziekcafé']},
+  geschiedenis: {label: 'een café met geschiedenis', tags: ['Historisch', 'Erfgoed', 'Authentiek interieur']},
+  wandeling: {label: 'een glas na een wandeling', tags: ['Wandelcafé', 'Fietscafé']},
+  laat: {label: 'nog iets laat', tags: ['Late night']},
+  volks: {label: 'een volks café', tags: ['Dorpscafé', 'Buurtcafé', 'Stamcafé'], soorten: ['Volkscafé', 'Bruin café']}
+};
+function pastBijZin(d, zin) {
+  const z = ZINNEN[zin];
+  if (!z) return true;
+  return (d.tags || []).some(t => z.tags.includes(t)) || (z.soorten || []).includes(d.t);
+}
 
 let DATA = [];
 /* Alle gemeenten en deelgemeenten, genormaliseerd, voor de zoekfunctie. */
@@ -61,6 +82,7 @@ function match(d) {
   if (f.t === '_geen' ? d.t : (f.t && d.t !== f.t)) return false;
   if (f.s === '_open' ? d.s === 'Gesloten' : (f.s && d.s !== f.s)) return false;
   if (f.tags.some(tag => !(d.tags || []).includes(tag))) return false;
+  if (f.zin && !pastBijZin(d, f.zin)) return false;
   if (f.q) {
     /* Is de zoekterm precies een gemeente of deelgemeente, dan tellen alleen de
        zaken uit die plaats. Anders duikt bij "Haacht" ook een Gents café op
@@ -73,7 +95,7 @@ function match(d) {
 }
 
 /* De zoekopdracht en de filters in de url, zodat een link deelbaar is en de lijst
-   en de kaart dezelfde selectie tonen: ?q=haacht&p=Antwerpen&t=Volkscafé&tag=Terras.
+   en de kaart dezelfde selectie tonen: ?q=haacht&p=Antwerpen&t=Volkscafé&tag=Terras&zin=spel.
    De standaardstatus (zonder gesloten zaken) komt er niet in. */
 function leesStaat(zoek) {
   const u = new URLSearchParams(zoek === undefined ? location.search : zoek);
@@ -83,6 +105,7 @@ function leesStaat(zoek) {
   f.t = u.get('t') || '';
   f.s = u.has('s') ? (u.get('s') === 'alles' ? '' : u.get('s')) : '_open';
   f.tags = u.getAll('tag').filter(Boolean);
+  f.zin = ZINNEN[u.get('zin')] ? u.get('zin') : '';
   return q;
 }
 function staatQuery(ruweQ) {
@@ -92,6 +115,7 @@ function staatQuery(ruweQ) {
   if (f.t) u.set('t', f.t);
   if (f.s !== '_open') u.set('s', f.s || 'alles');
   f.tags.forEach(tag => u.append('tag', tag));
+  if (f.zin) u.set('zin', f.zin);
   const s = u.toString();
   return s ? '?' + s : '';
 }
