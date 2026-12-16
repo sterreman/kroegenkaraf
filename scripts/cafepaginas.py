@@ -1027,7 +1027,7 @@ def pagina(d, buren):
         acties.append(f'<a class="route" href="{e(maps_route(d))}" target="_blank" rel="noopener">'
                       f'{ICOON_ROUTE}<span>Route</span></a>')
         acties.append(f'<a class="uren" href="{e(maps_zoek(d))}" target="_blank" rel="noopener">'
-                      f'{SPELD}<span>Uren op Google Maps</span></a>')
+                      f'{SPELD}<span class="lang">Uren op Google Maps</span><span class="kort">Uren op Maps</span></a>')
     deelknop = (f'<button class="link deelknop" id="deel" type="button" aria-expanded="false" '
                 f'aria-controls="deelpaneel" data-tekst="{e(deeltekst)}">{ICOON_DEEL}Delen</button>')
     if not dicht:

@@ -479,3 +479,5 @@ h2::before{content:"";width:34px;height:5px;background:var(--roest)}
 .socials .links{margin-top:2px}
 .acties .uren span{white-space:nowrap}
 @media(max-width:1000px){.acties .uren svg{display:none}}
+.uren .kort{display:none}
+@media(max-width:560px){.uren .lang{display:none}.uren .kort{display:inline}}
