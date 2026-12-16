@@ -401,16 +401,8 @@ h2::before{content:"";width:34px;height:5px;background:var(--roest)}
 
 
 /* ---- de cafépagina in de stijl van de startpagina (december 2026) ----
-   De kop staat nu op papier in plaats van marine. In plaats van elke regel hierboven
-   te herschrijven, draaien we binnen de kop de kleuren om: wat op marine creme was,
-   wordt inkt; de stille tekst wordt grijs; de lijnen worden de lichte lijn van
-   het papier. Foto's houden hun eigen kleuren (onderschrift en pijltjes op marine). */
-.zaak>.kop{background:var(--papier);color:var(--inkt);padding-bottom:4px;
- --creme:#132738;--creme2:#46525e;--lijn-m:#d9ccb6;--roest-licht:#b0391a;--marine:#fbf7f0;--marine2:#f2e9da}
-.zaak>.kop :focus-visible{outline-color:var(--roest-tekst)}
-.zaak>.kop .kopfoto{--creme:#f7eedf;--creme2:#c9cfd4;--roest-licht:#ef6a40;--marine:#132738;--marine2:#1b3349}
-.zaak>.kop .kopvoet{border-top:3px solid var(--inkt)}
-.zaak>.kop .route{color:#fff}
+   De kop blijft marine, zoals de kop van de startpagina: naam, foto en fiche op
+   blauw, het verhaal en de rest op papier. */
 
 /* een grote liggende foto staat over de hele breedte, onder de naam */
 .breedfoto .kopraster{display:block}
@@ -420,29 +412,29 @@ h2::before{content:"";width:34px;height:5px;background:var(--roest)}
 
 /* geen foto: de kop vraagt erom */
 .vraagfoto{display:inline-flex;align-items:center;gap:10px;margin-top:18px;min-height:48px;padding:0 16px;
- border:2px dashed #b9a98d;color:var(--inkt);text-decoration:none;font-family:var(--kop);font-stretch:88%;font-weight:700;font-size:16px}
-.vraagfoto svg{width:20px;height:20px;flex:0 0 auto;color:var(--roest-tekst)}
-.vraagfoto:hover{border-color:var(--roest-tekst);color:var(--roest-tekst)}
+ border:2px dashed var(--lijn-m);color:var(--creme);text-decoration:none;font-family:var(--kop);font-stretch:88%;font-weight:700;font-size:16px}
+.vraagfoto svg{width:20px;height:20px;flex:0 0 auto;color:var(--roest-licht)}
+.vraagfoto:hover{border-color:var(--roest-licht);color:var(--roest-licht)}
 
 /* de fiche: etiket, stippellijn, waarde */
-.fiche{display:flex;align-items:baseline;gap:10px;margin:0;padding:9px 0;border-top:1px solid var(--lijn);
+.fiche{display:flex;align-items:baseline;gap:10px;margin:0;padding:9px 0;border-top:1px solid var(--lijn-m);
  font-family:var(--kop);font-stretch:88%;font-size:17px;line-height:1.35}
-.praktisch>.fiche:first-child{border-top:3px solid var(--inkt)}
-.fiche .etiket{display:inline;margin:0;flex:0 0 auto;font-size:14px;letter-spacing:.06em;color:var(--inkt2)}
-.fiche .stip{flex:1 1 auto;min-width:16px;border-bottom:2px dotted #b9a98d;transform:translateY(-5px)}
+.praktisch>.fiche:first-child{border-top:0}
+.fiche .etiket{display:inline;margin:0;flex:0 0 auto;font-size:14px;letter-spacing:.06em;color:var(--creme2)}
+.fiche .stip{flex:1 1 auto;min-width:16px;border-bottom:2px dotted #5a7189;transform:translateY(-5px)}
 .fiche .waarde{flex:0 1 auto;font-weight:700;text-align:right}
 .fiche.kenmerken{display:block}
 .fiche.kenmerken .etiket{display:block;margin-bottom:3px}
 .fiche.kenmerken .waarde{display:block;text-align:left}
-.zaak .controle.bevonden{margin:0;padding:10px 0;border-top:1px solid var(--lijn);border-bottom:3px solid var(--inkt);max-width:none}
-.zaak .controle.bevonden strong{color:var(--roest-tekst)}
+.zaak .controle.bevonden{margin:0;padding:10px 0;border-top:1px solid var(--lijn-m);max-width:none}
+.zaak .controle.bevonden strong{color:var(--roest-licht)}
 
 /* route, uren en delen samen */
 .acties{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
 .acties .route{grid-column:1 / -1;margin:0;min-height:52px}
 .acties .uren,.acties .deelknop{margin:0;min-height:48px;padding:0 12px;justify-content:center;
- border:2px solid var(--inkt);color:var(--inkt);text-decoration:none;font-family:var(--kop);font-stretch:85%;font-weight:700;font-size:16px}
-.acties .deelknop:hover,.acties .uren:hover{border-color:var(--roest-tekst);color:var(--roest-tekst)}
+ border:2px solid var(--creme2);color:var(--creme);text-decoration:none;font-family:var(--kop);font-stretch:85%;font-weight:700;font-size:16px}
+.acties .deelknop:hover,.acties .uren:hover{border-color:var(--roest-licht);color:var(--roest-licht)}
 .uren .kort{display:none}
 
 /* help de gids: een kop boven de oproepen */
@@ -483,3 +475,4 @@ h2::before{content:"";width:34px;height:5px;background:var(--roest)}
 }
 
 .meldform.gekozen .meldopen.knopje,.meldform:not(.js) .meldopen.knopje{display:none}
+.fiche.sinds{margin:0;color:inherit;font-size:17px}
