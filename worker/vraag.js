@@ -275,7 +275,8 @@ export function selecteer(vraag, data, opties = {}) {
       if (x._naam.includes(w)) s += 2;
       else if (x._tekst.includes(' ' + w)) s += 1;
     }
-    if (x.i) s += 0.5;
+    // rijkere fiches lichtjes voor (hoogstens 0,5), zodat bij gelijke punten niet het alfabet beslist
+    s += Math.min(x.i.length, 800) / 1600;
     if (x.k) s += 0.3;
     let afstand = null;
     if (midden && typeof x.lat === 'number') {
@@ -286,11 +287,48 @@ export function selecteer(vraag, data, opties = {}) {
   }
   // zonder plaats en zonder buurt: alleen zaken die echt iets van de vraag hebben
   const minimum = pool ? -Infinity : 1;
-  const kandidaten = gescoord.filter(c => c.s >= minimum)
-    .sort((a, b) => b.s - a.s || z[a.i].n.localeCompare(z[b.i].n, 'nl'))
-    .slice(0, KANDIDATEN)
+  const gesorteerd = gescoord.filter(c => c.s >= minimum)
+    .sort((a, b) => b.s - a.s || z[a.i].n.localeCompare(z[b.i].n, 'nl'));
+  const gekozen = pool ? gesorteerd.slice(0, KANDIDATEN) : spreid(gesorteerd, z);
+  const kandidaten = gekozen
     .map(c => ({ ...z[c.i], past: c.past, km: plek && c.afstand !== null ? Math.round(c.afstand * 10) / 10 : undefined }));
-  return { lezing: l, kandidaten, gebied, vraagPlaats: false };
+  return { lezing: l, kandidaten, gebied, vraagPlaats: false, aantal: gesorteerd.length };
+}
+
+/* Zonder plaats: de best passende zaken om beurten per provincie nemen, zodat
+   Gemini niet dertig cafés uit dezelfde hoek van het land krijgt. Alleen binnen
+   de bovenste laag (tot 1 punt onder de beste); wat dan nog vrij is, volgt op score. */
+export function spreid(gesorteerd, z, n = KANDIDATEN) {
+  if (gesorteerd.length <= n) return gesorteerd;
+  const grens = gesorteerd[0].s - 1;
+  const perProvincie = new Map();
+  for (const c of gesorteerd) {
+    if (c.s < grens) break;
+    const p = z[c.i].p || '?';
+    if (!perProvincie.has(p)) perProvincie.set(p, []);
+    perProvincie.get(p).push(c);
+  }
+  const uit = [];
+  const rijen = [...perProvincie.values()];
+  for (let r = 0; uit.length < n && rijen.some(x => x.length > r); r++) {
+    for (const x of rijen) if (x[r] && uit.length < n) uit.push(x[r]);
+  }
+  const al = new Set(uit);
+  for (const c of gesorteerd) { if (uit.length >= n) break; if (!al.has(c)) uit.push(c); }
+  return uit.sort((a, b) => b.s - a.s);
+}
+
+/* Korte samenvatting van wat in de vraag herkend werd, voor het dagoverzicht. */
+export function herkend(sel) {
+  const l = sel.lezing;
+  const delen = [sel.gebied ? `plaats: ${sel.gebied}` : 'geen plaats'];
+  if (l.tags.length) delen.push(`kenmerk: ${l.tags.join(', ')}`);
+  if (l.soorten.length) delen.push(`soort: ${l.soorten.join(', ')}`);
+  if (l.woorden.length) delen.push(`woorden: ${l.woorden.slice(0, 6).join(', ')}`);
+  if (sel.aantal !== undefined) {
+    delen.push(`${sel.aantal} kandidaten` + (sel.aantal > KANDIDATEN ? `, ${KANDIDATEN} doorgegeven` : ''));
+  }
+  return delen.join(' | ').slice(0, 200);
 }
 
 /* ---- Gemini ---- */
@@ -317,6 +355,9 @@ export function gevraagdTekst(sel) {
   if (sel.gebied) delen.push(`gebied: ${sel.gebied}`);
   if (l.tags.length) delen.push(`kenmerken: ${l.tags.join(', ')}`);
   if (l.soorten.length) delen.push(`soort: ${l.soorten.join(', ')} (weegt het minst)`);
+  if (!sel.gebied && (l.tags.length || l.soorten.length || l.woorden.length)) {
+    delen.push('geen plaats: de kandidaten komen uit heel het land. Stel in "antwoord" in één korte zin voor om een gemeente of streek te noemen voor gerichtere tips');
+  }
   return delen.length ? `HERKEND IN DE VRAAG: ${delen.join(' | ')}` : '';
 }
 
@@ -454,7 +495,10 @@ export async function vraag(request, env) {
       antwoord: obj.antwoord, terugval: !!obj.terugval,
       zaken: obj.zaken.map(({ km: _km, ...z }) => z),
     } : null;
-    const id = await logVraag(env, { v: tekst, b: !!plek.lat, ...(bron ? { h: bron } : {}), u: uitkomst, z: (obj.zaken || []).map(x => x.n) }, deel);
+    const id = await logVraag(env, {
+      v: tekst, b: !!plek.lat, ...(bron ? { h: bron } : {}), u: uitkomst, z: (obj.zaken || []).map(x => x.n),
+      r: herkend(sel), a: String(obj.antwoord || '').slice(0, 200),
+    }, deel);
     return json(200, id ? { ...obj, deel: id } : obj);
   };
   if (sel.vraagPlaats) {
@@ -581,7 +625,8 @@ export class Teller {
 
 /* ---- het vragenlog ----
    Wat bewaard wordt: de tekst van de vraag, het tijdstip, of In mijn buurt aan
-   stond (ja of nee, geen locatie), de uitkomst en de namen van de getoonde cafés.
+   stond (ja of nee, geen locatie), wat de assistent in de vraag herkende, zijn
+   inleidende zin, de uitkomst en de namen van de getoonde cafés.
    Geen IP-adres, geen locatie. Na LOG_DAGEN dagen gewist. Elke ochtend gaat er
    een overzicht van de vorige dag naar MELDING_AAN (zie scheduled in melding.js). */
 const LOG_DAGEN = 30;
@@ -673,7 +718,9 @@ export async function dagoverzicht(env, dag = brusselsDag(Date.now() - 86400000)
     '',
   ];
   for (const x of lijst) {
-    regels.push(`${x.t}  ${x.v || '(geen tekst)'}${x.b ? '  [in mijn buurt]' : ''}${x.h === 'start' ? '  [startpagina]' : ''}`);
+    regels.push(`${x.t}  Vraag: "${x.v || ''}"${x.v ? '' : ' (geen tekst)'}${x.b ? '  [in mijn buurt]' : ''}${x.h === 'start' ? '  [startpagina]' : ''}`);
+    if (x.r) regels.push(`       Herkend: ${x.r}`);
+    if (x.a) regels.push(`       Antwoord: ${x.a}`);
     regels.push(`       ${x.u}: ${x.z && x.z.length ? x.z.join(', ') : 'geen cafés'}`);
     regels.push('');
   }
