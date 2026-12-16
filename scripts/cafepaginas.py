@@ -1072,8 +1072,6 @@ def pagina(d, buren):
     if d.get('tags'):
         adresblok += ('<p class="fiche kenmerken"><span class="etiket">Kenmerken</span>'
                       f'<span class="waarde">{", ".join(e(t) for t in d["tags"])}</span></p>')
-    if d.get('d'):
-        adresblok += rij('In de gids sinds', e(datum(d['d'])), 'sinds')
     eetcafe = ('<p class="controle">Een eetcafé: je bent er ook welkom om alleen iets te drinken. '
                '<a href="/over#selectie">Wat komt er in de gids?</a></p>'
                if d.get('t') == 'Eetcafé' and not dicht else '')
