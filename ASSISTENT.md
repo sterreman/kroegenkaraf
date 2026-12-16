@@ -15,7 +15,10 @@ kan ze gebruiken.
    deelgemeenten, provincies, een paar streken zoals Pajottenland of Westhoek, "aan zee",
    ook Franse namen zoals Namur of Mons), kenmerken (de tags en soorten) en gewone woorden
    die in de Info-tekst kunnen staan. Met **In mijn buurt** telt de afstand. Er blijven
-   hoogstens 30 kandidaten over.
+   hoogstens 30 kandidaten over. Bij gelijke punten gaan rijkere fiches (langere Info)
+   voor, niet het alfabet. Staat er geen plaats in de vraag, dan neemt de Worker de best
+   passende zaken om beurten per provincie, zodat de 30 over het hele land gespreid zijn,
+   en vraagt hij Gemini om in de inleiding voor te stellen een gemeente te noemen.
 2. **Gemini kiest.** Alleen die 30 kandidaten gaan naar Gemini, samen met de
    redactieregels van de gids (niets verzinnen, geen "gezellig", geen openingsuren,
    prijzen of evenementen, geen gedachtestreepjes). Gemini antwoordt met nummers uit de
@@ -86,12 +89,15 @@ tegoed dat niet geclaimd is.
 
 Elke vraag komt anoniem in een log, in hetzelfde Durable Object als de teller (exemplaar
 `log`): de tekst, het tijdstip, of In mijn buurt aan stond (ja of nee, geen locatie),
-de uitkomst en de namen van de getoonde cafés. Geen IP-adres. Na 30 dagen wordt alles
+wat de assistent in de vraag herkende (plaats, kenmerk, soort, woorden, aantal kandidaten),
+zijn inleidende zin, de uitkomst en de namen van de getoonde cafés. Geen IP-adres. Na 30 dagen wordt alles
 gewist (`LOG_DAGEN` in `worker/vraag.js`).
 
 Elke ochtend om 6.00 UTC (7.00 in de winter, 8.00 in de zomer) mailt de Worker het
 overzicht van de vorige dag naar `MELDING_AAN`, hetzelfde adres als de meldingen. Waren
-er geen vragen, dan komt er geen mail. De uitkomst per vraag is een van:
+er geen vragen, dan komt er geen mail. Per vraag staan er de letterlijke vraag (tussen
+aanhalingstekens), wat herkend werd, de inleidende zin en de getoonde cafés. De uitkomst
+per vraag is een van:
 
 - `AI`: Gemini koos de cafés
 - `vangnet`: Gemini koos niets, de Worker toonde cafés die aan een deel van de vraag voldoen
