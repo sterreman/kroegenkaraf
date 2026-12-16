@@ -568,7 +568,7 @@ def fotoformulier(d, naam_gem, oproep_tekst, dicht):
     """Opengeklapt via de knop of via #foto (de tegel Laatste ronde linkt zo)."""
     return (
         '<details class="fotoform" id="foto">'
-        f'<summary class="link">{ICOON_FOTO}<span>{oproep_tekst}</span></summary>'
+        f'<summary class="knopje" aria-label="{e(oproep_tekst)}">{ICOON_FOTO}<span>{"Stuur een oude foto" if dicht else "Stuur een foto"}</span></summary>'
         '<form class="kkform" action="/api/foto" method="post" enctype="multipart/form-data">'
         f'<p class="fotohint">{"Een oude foto van de zaak toen ze nog open was" if dicht else "Je eigen foto van de zaak, binnen of buiten"}: '
         'jpg, png of webp, hoogstens drie per keer en 15 MB per foto. We bekijken elke foto voor hij online komt.</p>'
@@ -598,10 +598,10 @@ def meldformulier(d, naam_gem, dicht):
     vraag = MELD_VRAAG_DICHT if dicht else MELD_VRAAG_OPEN
     return (
         f'<section class="melden" id="melden" aria-labelledby="meldkop">'
-        f'<h2 class="meldkop" id="meldkop">{ICOON_PEN}<span>Iets verkeerd, een opmerking of een leuk weetje over {e(d["n"])}?</span></h2>'
+        f'<h2 class="meldkop sr" id="meldkop">Iets verkeerd, een opmerking of een leuk weetje over {e(d["n"])}?</h2>'
         '<form class="meldform kkform" action="/api/melding" method="post">'
         f'<input type="hidden" name="soort" value="melding" data-vraag="{e(vraag)}" data-ligging="{e(MELD_VRAAG_LIGGING)}">'
-        '<button type="button" class="meldopen" aria-expanded="false" aria-controls="meldrest">Iets melden</button>'
+        f'<button type="button" class="meldopen knopje" aria-expanded="false" aria-controls="meldrest">{ICOON_PEN}<span>Meld een wijziging of sluiting</span></button>'
         '<div class="meldrest" id="meldrest">'
         '<label class="veldlabel" for="mbericht">Wat wil je ons laten weten?</label>'
         f'<textarea id="mbericht" name="bericht" rows="4" maxlength="3000" required placeholder="{e(vraag)}"></textarea>'
@@ -616,7 +616,6 @@ def meldformulier(d, naam_gem, dicht):
         '<p class="meldnoot">We krijgen alleen wat je hier invult en gebruiken het om de gids bij te werken. '
         f'<a href="/privacy#melden">Privacy</a> · liever mailen? <a href="mailto:{CONTACT}">{CONTACT}</a></p>'
         '</div></form>'
-        + ('' if dicht else '<p class="meldnoot"><a href="/voor-cafes">Is dit jouw café?</a></p>')
         + '</section>')
 
 
@@ -1094,8 +1093,9 @@ def pagina(d, buren):
                  + (f'<ul class="links">{"".join(links)}</ul>' if links else '')
                  + f'{deelpaneel}</div>')
     hulpkop = 'Ken je dit café? Help de gids.' if dicht else 'Ben je hier geweest? Help de gids.'
+    jouwcafe = '' if dicht else '<p class="jouwcafe"><a href="/voor-cafes">Is dit jouw café?</a></p>'
     bijdrage = (f'<aside class="bijdrage" aria-labelledby="hulpkop"><h2 id="hulpkop" class="hulpkop">{hulpkop}</h2>'
-                f'{oproep}</aside>')
+                f'{oproep}{jouwcafe}</aside>')
     sinds = ''
 
     # ---- de romp: links de rest van een lange tekst en de ligging, rechts de buurt

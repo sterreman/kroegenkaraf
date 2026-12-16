@@ -457,3 +457,29 @@ h2::before{content:"";width:34px;height:5px;background:var(--roest)}
   .uren .lang{display:none}.uren .kort{display:inline}
   .breedfoto .kopfoto img,.breedfoto .carrousel .dia img{aspect-ratio:3 / 2}
 }
+
+/* Help de gids: twee gelijke knoppen naast elkaar, zoals in de mockup. Een
+   geopend formulier krijgt de volle breedte eronder. */
+.bijdrage{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px 10px;padding:6px 18px 16px}
+.bijdrage .hulpkop{flex:1 1 100%;margin:14px 0 4px}
+.bijdrage .fotoform,.bijdrage .melden{margin:0;flex:0 1 auto}
+.bijdrage .fotoform[open],.bijdrage .melden:has(.gekozen){flex-basis:100%}
+.bijdrage .meldform{margin:0}
+.knopje{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;border:2px solid var(--inkt);
+ background:transparent;color:var(--inkt);cursor:pointer;text-decoration:none;
+ font-family:var(--kop);font-stretch:85%;font-weight:700;font-size:16px;line-height:1.15}
+.knopje svg{width:18px;height:18px;flex:0 0 auto;fill:none;stroke:currentColor}
+.knopje:hover{border-color:var(--roest-tekst);color:var(--roest-tekst)}
+.knopje:focus-visible{outline:2px solid var(--roest-tekst);outline-offset:2px}
+.fotoform summary.knopje{list-style:none}
+.fotoform[open] summary.knopje{border-color:var(--roest-tekst);color:var(--roest-tekst)}
+.meldform.js:not(.gekozen) .meldopen.knopje{display:inline-flex}
+.jouwcafe{flex:1 1 100%;margin:2px 0 0;font-family:var(--kop);font-stretch:88%;font-size:15px}
+.jouwcafe a{display:inline-flex;align-items:center;min-height:44px;color:var(--inkt);text-underline-offset:4px}
+.jouwcafe a:hover{color:var(--roest-tekst)}
+@media(max-width:560px){
+  .bijdrage .fotoform,.bijdrage .melden{flex:1 1 100%}
+  .knopje{width:100%}
+}
+
+.meldform.gekozen .meldopen.knopje,.meldform:not(.js) .meldopen.knopje{display:none}
