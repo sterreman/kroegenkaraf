@@ -435,7 +435,6 @@ h2::before{content:"";width:34px;height:5px;background:var(--roest)}
 .acties .uren,.acties .deelknop{margin:0;min-height:48px;padding:0 12px;justify-content:center;
  border:2px solid var(--creme2);color:var(--creme);text-decoration:none;font-family:var(--kop);font-stretch:85%;font-weight:700;font-size:16px}
 .acties .deelknop:hover,.acties .uren:hover{border-color:var(--roest-licht);color:var(--roest-licht)}
-.uren .kort{display:none}
 
 /* help de gids: een kop boven de oproepen */
 .hulpkop{margin:16px 0 4px;font-size:clamp(22px,2.4vw,26px)}
@@ -446,7 +445,6 @@ h2::before{content:"";width:34px;height:5px;background:var(--roest)}
   .acties .route{grid-column:auto;min-height:48px;padding:0 8px;font-size:17px}
   .acties .uren,.acties .deelknop{padding:0 6px;font-size:15px;text-align:center;line-height:1.1}
   .acties .uren svg,.acties .route svg,.acties .deelknop svg{display:none}
-  .uren .lang{display:none}.uren .kort{display:inline}
   .breedfoto .kopfoto img,.breedfoto .carrousel .dia img{aspect-ratio:3 / 2}
 }
 
@@ -476,3 +474,8 @@ h2::before{content:"";width:34px;height:5px;background:var(--roest)}
 
 .meldform.gekozen .meldopen.knopje,.meldform:not(.js) .meldopen.knopje{display:none}
 .fiche.sinds{margin:0;color:inherit;font-size:17px}
+.socials{margin-top:18px;padding-top:12px;border-top:1px solid var(--lijn-m)}
+.socials .etiket{margin-bottom:0}
+.socials .links{margin-top:2px}
+.acties .uren span{white-space:nowrap}
+@media(max-width:1000px){.acties .uren svg{display:none}}

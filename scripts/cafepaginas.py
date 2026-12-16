@@ -1027,8 +1027,7 @@ def pagina(d, buren):
         acties.append(f'<a class="route" href="{e(maps_route(d))}" target="_blank" rel="noopener">'
                       f'{ICOON_ROUTE}<span>Route</span></a>')
         acties.append(f'<a class="uren" href="{e(maps_zoek(d))}" target="_blank" rel="noopener">'
-                      f'{SPELD}<span class="lang">Uren op Google Maps</span>'
-                      '<span class="kort">Uren op Maps</span></a>')
+                      f'{SPELD}<span>Uren op Google Maps</span></a>')
     deelknop = (f'<button class="link deelknop" id="deel" type="button" aria-expanded="false" '
                 f'aria-controls="deelpaneel" data-tekst="{e(deeltekst)}">{ICOON_DEEL}Delen</button>')
     if not dicht:
@@ -1037,13 +1036,16 @@ def pagina(d, buren):
     if dicht:
         links.append(f'<li><a class="link" href="{e(maps_zoek(d))}" target="_blank" rel="noopener">'
                      f'{SPELD}Google Maps</a></li>')
+    # Website en sociale media van het café zelf: links onder het verhaal, zodat het
+    # praktische blok rechts kort blijft. Zonder verhaal staan ze in dat blok.
+    socials = []
     if d.get('w') and not dicht:
-        links.append(f'<li><a class="link" href="{e(d["w"])}" target="_blank" rel="noopener">'
-                     f'{ICOON_WEB}{e(domein(d["w"]))}</a></li>')
+        socials.append(f'<li><a class="link" href="{e(d["w"])}" target="_blank" rel="noopener">'
+                       f'{ICOON_WEB}{e(domein(d["w"]))}</a></li>')
     for sl, naam in (('ig', 'Instagram'), ('fb', 'Facebook')):
         if d.get(sl):
-            links.append(f'<li><a class="link" href="{e(d[sl])}" target="_blank" rel="noopener">'
-                         f'{MERK[sl]}{naam}</a></li>')
+            socials.append(f'<li><a class="link" href="{e(d[sl])}" target="_blank" rel="noopener">'
+                           f'{MERK[sl]}{naam}</a></li>')
     keuzerij = ''
     if deelkeuzes:
         keuzerij = ('<span class="etiket" id="deelvraag">Wat wil je sturen?</span>'
@@ -1088,6 +1090,12 @@ def pagina(d, buren):
     # De fotooproep en de correctie staan niet meer in het praktische blok maar onder
     # het verhaal: zo blijft het blok naast de opening kort en schuift het verhaal
     # (op de gsm staat het praktische blok erboven) niet ver naar onderen.
+    socialblok = (f'<div class="socials"><span class="etiket">Het café online</span>'
+                  f'<ul class="links">{"".join(socials)}</ul></div>' if socials else '')
+    if verhaal:
+        verhaal += socialblok
+    else:
+        links += socials
     praktisch = (f'<div class="praktisch">{adresblok}{status_blok(d)}{eetcafe}{archief}'
                  + (f'<div class="acties">{"".join(acties)}</div>' if acties else '')
                  + (f'<ul class="links">{"".join(links)}</ul>' if links else '')
