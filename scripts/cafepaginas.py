@@ -1044,8 +1044,9 @@ def pagina(d, buren):
                        f'{ICOON_WEB}{e(domein(d["w"]))}</a></li>')
     for sl, naam in (('ig', 'Instagram'), ('fb', 'Facebook')):
         if d.get(sl):
-            socials.append(f'<li><a class="link" href="{e(d[sl])}" target="_blank" rel="noopener">'
-                           f'{MERK[sl]}{naam}</a></li>')
+            # alleen het logo: dat kent iedereen; de naam staat erbij voor schermlezers
+            socials.append(f'<li><a class="link merklink" href="{e(d[sl])}" target="_blank" rel="noopener" '
+                           f'aria-label="{naam}" title="{naam}">{MERK[sl]}</a></li>')
     keuzerij = ''
     if deelkeuzes:
         keuzerij = ('<span class="etiket" id="deelvraag">Wat wil je sturen?</span>'
@@ -1090,8 +1091,7 @@ def pagina(d, buren):
     # De fotooproep en de correctie staan niet meer in het praktische blok maar onder
     # het verhaal: zo blijft het blok naast de opening kort en schuift het verhaal
     # (op de gsm staat het praktische blok erboven) niet ver naar onderen.
-    socialblok = (f'<div class="socials"><span class="etiket">Het café online</span>'
-                  f'<ul class="links">{"".join(socials)}</ul></div>' if socials else '')
+    socialblok = (f'<div class="socials"><ul class="links">{"".join(socials)}</ul></div>' if socials else '')
     if verhaal:
         verhaal += socialblok
     else:

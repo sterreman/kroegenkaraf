@@ -481,3 +481,7 @@ h2::before{content:"";width:34px;height:5px;background:var(--roest)}
 @media(max-width:1000px){.acties .uren svg{display:none}}
 .uren .kort{display:none}
 @media(max-width:560px){.uren .lang{display:none}.uren .kort{display:inline}}
+.merklink{justify-content:center;min-width:44px;min-height:44px;padding:0}
+.merklink svg{width:22px;height:22px}
+.socials{padding-top:4px}
+.socials .links{margin-top:0;align-items:center}
