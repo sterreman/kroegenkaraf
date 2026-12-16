@@ -532,7 +532,7 @@ ICOON_DEEL = ('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5
               '<circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/>'
               '<path d="m8.3 13.3 7.4 4.4M15.7 6.3l-7.4 4.4"/></svg>')
 
-VERSIE = 'cafe-20261214'
+VERSIE = 'cafe-20261217'
 
 ICOON_WEB = ('<svg class="lijn" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/>'
              '<path d="M2.8 12h18.4M12 2.8c2.6 2.6 3.8 5.7 3.8 9.2s-1.2 6.6-3.8 9.2c-2.6-2.6-3.8-5.7-3.8-9.2'
@@ -738,6 +738,23 @@ def fotolijst(d):
     if d.get('fotos'):
         return d['fotos'][:MAX_FOTOS]
     return [{'f': d['foto']}] if d.get('foto') else []
+
+
+_BREED = {}
+
+
+def breed_foto(naam):
+    """Is deze foto liggend en groot genoeg om over de hele breedte van de kop te
+    staan? Kleine en staande foto's blijven naast de naam, anders worden ze wazig
+    of vreemd bijgesneden. Bij twijfel (bestand niet te openen): nee."""
+    if naam not in _BREED:
+        try:
+            with Image.open(SITE / 'fotos' / f'{naam}.avif') as im:
+                b, h = im.size
+            _BREED[naam] = b >= 1000 and b / h >= 1.3
+        except Exception:
+            _BREED[naam] = False
+    return _BREED[naam]
 
 
 def fotoblok(d):
@@ -995,11 +1012,13 @@ def pagina(d, buren):
         rest = []
     elif lead:
         verhaal = f'<p class="lead">{e(lead)}</p>'
-    if d.get('tags'):
-        verhaal += ('<p class="kenmerken"><span class="etiket">Kenmerken</span>'
-                    + ', '.join(e(t) for t in d['tags']) + '</p>')
-
     foto = fotoblok(d)
+    breed = bool(foto) and breed_foto(fotolijst(d)[0]['f'])
+    # Zonder foto vraagt de kop er meteen om, bij een open zaak; het formulier
+    # staat onderaan en gaat open via #foto (cafe.js).
+    vraagfoto = ('' if foto or dicht else
+                 f'<a class="vraagfoto" href="#foto">{ICOON_FOTO}<span>Nog geen foto van {e(d["n"])}. '
+                 'Heb jij er een?</span></a>')
 
     # ---- praktisch: adres, route, delen, links, controle
     acties = []
@@ -1009,9 +1028,13 @@ def pagina(d, buren):
         acties.append(f'<a class="route" href="{e(maps_route(d))}" target="_blank" rel="noopener">'
                       f'{ICOON_ROUTE}<span>Route</span></a>')
         acties.append(f'<a class="uren" href="{e(maps_zoek(d))}" target="_blank" rel="noopener">'
-                      f'{SPELD}<span>Openingsuren op Google Maps</span></a>')
-    links = [f'<li><button class="link" id="deel" type="button" aria-expanded="false" '
-             f'aria-controls="deelpaneel" data-tekst="{e(deeltekst)}">{ICOON_DEEL}Delen</button></li>']
+                      f'{SPELD}<span class="lang">Uren op Google Maps</span>'
+                      '<span class="kort">Uren op Maps</span></a>')
+    deelknop = (f'<button class="link deelknop" id="deel" type="button" aria-expanded="false" '
+                f'aria-controls="deelpaneel" data-tekst="{e(deeltekst)}">{ICOON_DEEL}Delen</button>')
+    if not dicht:
+        acties.append(deelknop)
+    links = [] if not dicht else [f'<li>{deelknop}</li>']
     if dicht:
         links.append(f'<li><a class="link" href="{e(maps_zoek(d))}" target="_blank" rel="noopener">'
                      f'{SPELD}Google Maps</a></li>')
@@ -1038,9 +1061,17 @@ def pagina(d, buren):
         '<button type="button" id="kopieer">Kopieer</button></div>'
         '<span class="gekopieerd" id="gekopieerd" role="status"></span>'
         '</div>')
-    adresblok = (f'<p class="adres"><span class="etiket">Adres</span>{e(adres)}</p>' if d.get('a')
-                 else '<p class="adres"><span class="etiket">Adres</span>'
-                      '<span class="onbekend">Nog aan te vullen</span></p>')
+    # De fiche, zoals een kolom op een bierkaart: etiket, stippellijn, waarde.
+    def rij(etiket, waarde, klasse=''):
+        return (f'<p class="fiche{" " + klasse if klasse else ""}"><span class="etiket">{etiket}</span>'
+                f'<span class="stip" aria-hidden="true"></span><span class="waarde">{waarde}</span></p>')
+    adresblok = (rij('Adres', e(adres), 'adres') if d.get('a')
+                 else rij('Adres', '<span class="onbekend">Nog aan te vullen</span>', 'adres'))
+    if d.get('tags'):
+        adresblok += ('<p class="fiche kenmerken"><span class="etiket">Kenmerken</span>'
+                      f'<span class="waarde">{", ".join(e(t) for t in d["tags"])}</span></p>')
+    if d.get('d'):
+        adresblok += rij('In de gids sinds', e(datum(d['d'])), 'sinds')
     eetcafe = ('<p class="controle">Een eetcafé: je bent er ook welkom om alleen iets te drinken. '
                '<a href="/over#selectie">Wat komt er in de gids?</a></p>'
                if d.get('t') == 'Eetcafé' and not dicht else '')
@@ -1058,10 +1089,14 @@ def pagina(d, buren):
     # De fotooproep en de correctie staan niet meer in het praktische blok maar onder
     # het verhaal: zo blijft het blok naast de opening kort en schuift het verhaal
     # (op de gsm staat het praktische blok erboven) niet ver naar onderen.
-    praktisch = (f'<div class="praktisch">{adresblok}{status_blok(d)}{eetcafe}{archief}{"".join(acties)}'
-                 f'<ul class="links">{"".join(links)}</ul>{deelpaneel}</div>')
-    bijdrage = f'<aside class="bijdrage" aria-label="Help de gids">{oproep}</aside>'
-    sinds = (f'<p class="sinds">In de gids sinds {e(datum(d["d"]))}.</p>' if d.get('d') else '')
+    praktisch = (f'<div class="praktisch">{adresblok}{status_blok(d)}{eetcafe}{archief}'
+                 + (f'<div class="acties">{"".join(acties)}</div>' if acties else '')
+                 + (f'<ul class="links">{"".join(links)}</ul>' if links else '')
+                 + f'{deelpaneel}</div>')
+    hulpkop = 'Ken je dit café? Help de gids.' if dicht else 'Ben je hier geweest? Help de gids.'
+    bijdrage = (f'<aside class="bijdrage" aria-labelledby="hulpkop"><h2 id="hulpkop" class="hulpkop">{hulpkop}</h2>'
+                f'{oproep}</aside>')
+    sinds = ''
 
     # ---- de romp: links de rest van een lange tekst en de ligging, rechts de buurt
     tekst = ''.join(f'<p>{e(a)}</p>' for a in rest)
@@ -1106,6 +1141,7 @@ def pagina(d, buren):
             f'{buurt}</div>')
 
     klassen = ' '.join(k for k in ('zaak', 'dicht' if dicht else '', 'metfoto' if foto else '',
+                                   'breedfoto' if breed else '',
                                    'metverhaal' if verhaal else '') if k)
 
     robots = '\n<meta name="robots" content="noindex,follow">' if dun(d) else ''
@@ -1158,6 +1194,7 @@ def pagina(d, buren):
       {dichtlabel}{soort}
       <h1 class="naam{maat}" style="--blok:{langste_blok_em(d['n'])}">{naam_html(d["n"])}</h1>
       {plaatsregel}
+      {vraagfoto}
      </div>
      {foto}
     </div>
