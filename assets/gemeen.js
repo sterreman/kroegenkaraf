@@ -64,13 +64,12 @@ function buitenSeizoen(d, nu = new Date()) {
 function openingInfo(d) {
   const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(d.op || '');
   if (d.s !== 'Te checken' || !m) return null;
-  const mnd = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli',
-    'augustus', 'september', 'oktober', 'november', 'december'][+m[2] - 1];
+  const mnd = maandNaam(+m[2] - 1);
   const einde = m[3] ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(+m[1], +m[2], 0);
   const nu = new Date(); nu.setHours(0, 0, 0, 0);
-  const tekst = m[3] ? `op ${+m[3]} ${mnd} ${m[1]}` : `in ${mnd} ${m[1]}`;
+  const tekst = m[3] ? T('op {d} {m} {j}', {d: +m[3], m: mnd, j: m[1]}) : T('in {m} {j}', {m: mnd, j: m[1]});
   const binnenkort = nu <= einde;
-  return {binnenkort, tekst, label: binnenkort ? 'Opent ' + tekst : 'Opening aangekondigd'};
+  return {binnenkort, tekst, label: binnenkort ? T('Opent {t}', {t: tekst}) : T('Opening aangekondigd')};
 }
 
 function mapsUrl(d) {
@@ -124,7 +123,7 @@ function staatQuery(ruweQ) {
    De zoeksleutel wordt hier gezet en niet in het bouwscript: dat scheelt bijna
    een derde van het bestand. */
 function laadData(dan, fout) {
-  fetch('data/zaken.json')
+  fetch('/data/zaken.json')
     .then(r => { if (!r.ok) throw new Error(r.status + ' ' + r.statusText); return r.json(); })
     .then(rijen => {
       DATA = rijen;
@@ -138,9 +137,12 @@ function laadData(dan, fout) {
         || alfabetisch(a.n, b.n));
       DATA.forEach((d, i) => {
         d.tags = Array.isArray(d.tags) ? [...new Set(d.tags.filter(t => typeof t === 'string' && t))] : [];
-        d._k = zoekNorm([d.n, d.g, d.p, d.a, d.i, d.t, ...d.tags].join(' '));
+        /* Op een Franse of Engelse pagina zoek je ook op de namen in die taal:
+           Mons, Liège, Anvers, café brun, terrasse. */
+        const vertaald = TAAL === 'nl' ? [] : [TP(d.g), T(d.p), T(d.t || ''), ...d.tags.map(t => T(t))];
+        d._k = zoekNorm([d.n, d.g, d.p, d.a, d.i, d.t, ...d.tags, ...vertaald].join(' '));
         d._ks = zonderSpatie(d._k);
-        d._g = (d.g || '').split(/[()]/).map(x => zoekNorm(x)).filter(Boolean);
+        d._g = [...new Set([d.g, TP(d.g)].join('(').split(/[()]/).map(x => zoekNorm(x)).filter(Boolean))];
         d._g.forEach(x => PLAATSEN.add(x));
         d._i = i;
         if (!PROV_ORDER.includes(d.p)) PROV_ORDER.push(d.p);
@@ -193,9 +195,11 @@ function vindPlaats(tekst) {
   const k = sleutel(tekst);
   if (!k) return null;
   const alle = [...PLAATS.values()];
-  const exact = alle.find(x => sleutel(x.label) === k);
+  /* De naam in de taal van de pagina telt ook: Mons vindt Bergen, Liège vindt Luik. */
+  const namen = x => [x.label, TP(x.label)];
+  const exact = alle.find(x => namen(x).some(n => sleutel(n) === k));
   if (exact) return exact;
-  const deel = alle.filter(x => sleutel(x.label.split('(')[0]) === k);
+  const deel = alle.filter(x => namen(x).some(n => sleutel(n.split('(')[0]) === k));
   if (deel.length) return deel.sort((a, b) => a.label.length - b.label.length)[0];
   const begin = alle.filter(x => sleutel(x.label).startsWith(k));
   return begin.length === 1 ? begin[0] : null;

@@ -2,7 +2,8 @@
 
     python scripts/bouw_lokaal.py <werkmap> [csv] [fotomap]
 
-Doet wat de workflow doet (prepare_build, publiceer, cafepaginas, check_build),
+Doet wat de workflow doet (prepare_build, publiceer, cafepaginas, oppad_statisch, talen,
+check_build),
 maar in een eigen werkmap en met de csv en foto's van schijf in plaats van Drive.
 Standaard: G:\\Mijn Drive\\Volkscafés. Daarna: python -m http.server in <werkmap>/site.
 Het register met vaste urls komt van de live site, zoals in de workflow.
@@ -36,7 +37,7 @@ def main():
     prepare_build.main()
     shutil.copy2(csv, work / 'cafes_100_jaar_v11.csv')
     shutil.copytree(fotos, work / 'fotos', ignore=shutil.ignore_patterns('*.txt'))
-    for script in ('publiceer.py', 'cafepaginas.py', 'oppad_statisch.py', 'check_build.py'):
+    for script in ('publiceer.py', 'cafepaginas.py', 'oppad_statisch.py', 'talen.py', 'check_build.py'):
         print(f'--- {script}')
         subprocess.run([sys.executable, str(ROOT / 'scripts' / script)], cwd=work, check=True)
     print(f'\nKlaar: {work / "site"}')

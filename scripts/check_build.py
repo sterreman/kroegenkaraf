@@ -33,7 +33,9 @@ def main():
                 raise SystemExit(f"STOP: {name} ontbreekt voor {row['n']} ({row['u']}).")
     # De artikels staan in assets/oppad.json; daar komt ook deze lijst vandaan.
     verhalen = [A.bestand(a) for a in A.laad('site')]
-    for name in (*verhalen, 'privacy.html', '404.html', 'over.html', 'voor-cafes.html', 'assets/voorcafes.js', 'oppad.html', 'assets/oppad.json', 'assets/oppad.js', 'assets/oppad.css', 'assets/verhaal.css', 'assets/verhaal.js', 'assets/verhaalkaart.js', 'assets/gemeente.css', 'assets/verhalen.json', 'assets/gemeenten.json', 'afspreken.html', 'assets/afspreken.js', 'lijst.html', 'data/start.json', 'data/plaatsen.json', 'assets/fonts/fonts.css', 'sitemap.xml', 'sitemap-paginas.xml', 'sitemap-gemeenten.xml', 'sitemap-cafes.xml', 'robots.txt', 'data/slugs.json', 'assets/cafe.css', 'assets/cafe.js', 'sw.js', 'offline.html', 'assets/sw-registreer.js', 'assets/site.webmanifest'):
+    for name in (*verhalen, 'privacy.html', '404.html', 'over.html', 'voor-cafes.html', 'assets/voorcafes.js', 'oppad.html', 'assets/oppad.json', 'assets/oppad.js', 'assets/oppad.css', 'assets/verhaal.css', 'assets/verhaal.js', 'assets/verhaalkaart.js', 'assets/gemeente.css', 'assets/verhalen.json', 'assets/gemeenten.json', 'afspreken.html', 'assets/afspreken.js', 'lijst.html', 'data/start.json', 'data/plaatsen.json', 'assets/fonts/fonts.css', 'sitemap.xml', 'sitemap-paginas.xml', 'sitemap-gemeenten.xml', 'sitemap-cafes.xml', 'robots.txt', 'data/slugs.json', 'assets/cafe.css', 'assets/cafe.js', 'sw.js', 'offline.html', 'assets/sw-registreer.js', 'assets/site.webmanifest',
+                 'assets/taal.js', 'assets/taal-fr.js', 'assets/taal-en.js', 'fr/index.html', 'fr/lijst.html', 'fr/kaart.html',
+                 'en/index.html', 'en/lijst.html', 'en/kaart.html'):
         if not Path('site', name).is_file():
             raise SystemExit(f'STOP: {name} ontbreekt.')
     print(f'{len(urls)} cafepaginas aanwezig.')

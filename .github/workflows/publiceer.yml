@@ -56,6 +56,7 @@ jobs:
           python ../scripts/publiceer.py 2>&1 | tee build.log
           python ../scripts/cafepaginas.py 2>&1 | tee paginas.log
           python ../scripts/oppad_statisch.py 2>&1 | tee oppad.log
+          python ../scripts/talen.py 2>&1 | tee talen.log
           python ../scripts/check_build.py 2>&1 | tee checks.log
       - name: Proefsite bewaren
         uses: actions/upload-artifact@v4
@@ -75,7 +76,7 @@ jobs:
         if: always()
         shell: bash
         run: |
-          for report in .publication/download.log .publication/inzendingen.log .publication/build.log .publication/paginas.log .publication/oppad.log .publication/checks.log; do
+          for report in .publication/download.log .publication/inzendingen.log .publication/build.log .publication/paginas.log .publication/oppad.log .publication/talen.log .publication/checks.log; do
             if [ -f "$report" ]; then
               echo '```text' >> "$GITHUB_STEP_SUMMARY"
               cat "$report" >> "$GITHUB_STEP_SUMMARY"

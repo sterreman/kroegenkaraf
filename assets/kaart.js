@@ -54,7 +54,7 @@ const cluster = L.markerClusterGroup({
       html: `<div><span>${n}</span></div>`,
       className: 'tros tros-' + maat,
       iconSize: L.point(44, 44),
-      label: `${n} zaken, inzoomen`
+      label: T('{n} zaken, inzoomen', {n})
     });
   }
 });
@@ -80,7 +80,8 @@ function afstand(a, b) {   /* in km, over de bol */
 }
 function km(x) {
   if (x < 1) return Math.max(10, Math.round(x * 100) * 10) + ' m';
-  return x.toFixed(x < 10 ? 1 : 0).replace('.', ',') + ' km';
+  const s = x.toFixed(x < 10 ? 1 : 0);
+  return (TAAL === 'en' ? s : s.replace('.', ',')) + ' km';
 }
 
 let meldKlok = null;
@@ -113,14 +114,14 @@ function toonBuurt() {
   tekenBuurtlijst();
   if (!lijst.length) {
     kaart.setView(mijnPlek, 14);
-    meld('Er staan geen zaken op de kaart die bij de filters passen.');
+    meld(T('Er staan geen zaken op de kaart die bij de filters passen.'));
     return;
   }
   const dichtst = lijst.slice(0, 8);
   /* bovenaan extra ruimte: daar liggen de knoppen en het label van de plek */
   kaart.fitBounds(L.latLngBounds([mijnPlek, ...dichtst.map(([, d]) => [d.lat, d.lon])]),
                   {paddingTopLeft: [44, 96], paddingBottomRight: [44, 84], maxZoom: 16});
-  if (lijst[0][0] > 40) meld(`Het dichtste café uit de gids ligt op ${km(lijst[0][0])}.`);
+  if (lijst[0][0] > 40) meld(T('Het dichtste café uit de gids ligt op {km}.', {km: km(lijst[0][0])}));
 }
 
 /* Onder de kaart: de acht dichtste zaken als lijst, met hun afstand. Die volgt
@@ -133,15 +134,15 @@ function tekenBuurtlijst() {
   /* Op een gsm vult de kaart bijna het scherm en vangt ze elke veeg op. De knop
      onderaan de kaart brengt je naar de lijst eronder. */
   $('naarlijst').hidden = !lijst.length;
-  $('naarlijst-t').textContent = lijst.length === 1 ? 'Naar het dichtste café'
-    : `Naar de ${lijst.length} dichtste cafés`;
-  vak.innerHTML = `<h2>Dichtst bij ${plekNaam === 'jou' ? 'jou' : esc(plekNaam)}</h2>`
+  $('naarlijst-t').textContent = lijst.length === 1 ? T('Naar het dichtste café')
+    : T('Naar de {n} dichtste cafés', {n: lijst.length});
+  vak.innerHTML = `<h2>${plekNaam === 'jou' ? T('Dichtst bij jou') : esc(T('Dichtst bij {plek}', {plek: plekNaam}))}</h2>`
     + (lijst.length ? '<ol class="zaken">' + lijst.map(([a, d]) => `<li class="zaak">`
       + `<a class="rij" href="/${esc(d.u)}/"><span class="ztekst"><span class="znaam">${esc(d.n)}</span>`
-      + `<span class="zmeta">${esc([d.g, d.t].filter(Boolean).join(' · '))}</span></span>`
+      + `<span class="zmeta">${esc([TP(d.g), T(d.t || '')].filter(Boolean).join(' · '))}</span></span>`
       + `<span class="bafstand">${km(a)}</span></a></li>`).join('') + '</ol>'
-      : '<p>Geen zaak op de kaart past bij deze filters.</p>')
-    + '<p class="buurtvoet">Afstanden in vogelvlucht. Kijk voor je vertrekt even na of de zaak open is.</p>';
+      : `<p>${T('Geen zaak op de kaart past bij deze filters.')}</p>`)
+    + `<p class="buurtvoet">${T('Afstanden in vogelvlucht. Kijk voor je vertrekt even na of de zaak open is.')}</p>`;
 }
 
 /* Zet de plek op de kaart: een blauwe stip voor jouw locatie, een donkere
@@ -155,7 +156,7 @@ function zetPlek(ll, naam, nauwkeurigheid) {
       weight: 0, fillColor: '#2a7de1', fillOpacity: .12, interactive: false}).addTo(jijLaag);
     L.circleMarker(ll, {radius: 7, weight: 2.5, color: '#ffffff', opacity: 1,
       fillColor: '#2a7de1', fillOpacity: 1, pane: 'jij'})
-      .bindTooltip('Jij bent hier', {direction: 'top', offset: [0, -7]}).addTo(jijLaag);
+      .bindTooltip(T('Jij bent hier'), {direction: 'top', offset: [0, -7]}).addTo(jijLaag);
   } else {
     L.circleMarker(ll, {radius: 8, weight: 3, color: '#fbf7f0', opacity: 1,
       fillColor: '#132738', fillOpacity: 1, pane: 'jij'})
@@ -175,7 +176,7 @@ function bezig(aan) {
 
 function zoekMij() {
   if (!('geolocation' in navigator)) {
-    meld('Deze browser kan je locatie niet doorgeven.');
+    meld(T('Deze browser kan je locatie niet doorgeven.'));
     return;
   }
   bezig(true);
@@ -188,8 +189,8 @@ function zoekMij() {
   }, err => {
     bezig(false);
     meld(err.code === 1
-      ? 'Je locatie is niet gedeeld. Sta locatie toe voor deze site in je browser en probeer opnieuw.'
-      : 'Je locatie kon niet bepaald worden. Probeer het straks nog eens, liefst buiten.');
+      ? T('Je locatie is niet gedeeld. Sta locatie toe voor deze site in je browser en probeer opnieuw.')
+      : T('Je locatie kon niet bepaald worden. Probeer het straks nog eens, liefst buiten.'));
   }, {enableHighAccuracy: true, timeout: 12000, maximumAge: 60000});
 }
 buurtKnoppen.forEach(k => k.addEventListener('click', zoekMij));
@@ -212,9 +213,9 @@ $('adresopen').addEventListener('click', () => {
    niet in de url en wordt nergens bewaard. */
 async function vindAdres(tekst) {
   const pl = vindPlaats(tekst);
-  if (pl) return {ll: pl.ll, naam: pl.label};
+  if (pl) return {ll: pl.ll, naam: TP(pl.label)};
   const u = 'https://nominatim.openstreetmap.org/search?' + new URLSearchParams({
-    q: tekst, format: 'jsonv2', countrycodes: 'be', limit: '1', 'accept-language': 'nl'});
+    q: tekst, format: 'jsonv2', countrycodes: 'be', limit: '1', 'accept-language': TAAL});
   const r = await fetch(u, {referrerPolicy: 'origin'});
   if (!r.ok) throw new Error(r.status);
   const j = await r.json();
@@ -232,14 +233,14 @@ $('adreszoek').addEventListener('submit', async e => {
   try {
     const plek = await vindAdres(tekst);
     if (!plek) {
-      meld('Dit adres vonden we niet. Probeer met straat, huisnummer en gemeente.');
+      meld(T('Dit adres vonden we niet. Probeer met straat, huisnummer en gemeente.'));
       return;
     }
     $('adres').blur();
     zetPlek(plek.ll, plek.naam);
     $('kaartvak').scrollIntoView({behavior: 'smooth', block: 'start'});
   } catch (err) {
-    meld('Het adres kon nu niet opgezocht worden. Probeer het straks opnieuw, of typ een gemeente.');
+    meld(T('Het adres kon nu niet opgezocht worden. Probeer het straks opnieuw, of typ een gemeente.'));
   } finally {
     /* Nominatim vraagt hoogstens één opzoeking per seconde */
     setTimeout(() => { knop.disabled = false; knop.removeAttribute('aria-busy'); }, 1100);
@@ -253,30 +254,29 @@ function inkort(t, n = 220) {
   return t.slice(0, n).replace(/\s+\S*$/, '').replace(/[,;:.]+$/, '') + '…';
 }
 
-const MAANDEN = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli',
-  'augustus', 'september', 'oktober', 'november', 'december'];
-function datum(t) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t || '');
-  return m ? `${+m[3]} ${MAANDEN[+m[2] - 1]} ${m[1]}` : (t || '');
-}
+const datum = taalDatum;
 
 function ballon(d) {
   const o = openingInfo(d);
-  const status = buitenSeizoen(d) ? 'Nu buiten seizoen. Deze zaak is alleen in '
-      + ((d.tags || []).includes('Zomerbar') ? 'de zomer' : 'de winter') + ' open.'
-    : o ? (o.binnenkort ? 'Nog niet open. De opening staat gepland ' + esc(o.tekst) + '.'
-      : 'De opening stond gepland ' + esc(o.tekst) + ', maar is nog niet bevestigd.')
+  const status = buitenSeizoen(d)
+      ? ((d.tags || []).includes('Zomerbar') ? T('Nu buiten seizoen. Deze zaak is alleen in de zomer open.')
+        : T('Nu buiten seizoen. Deze zaak is alleen in de winter open.'))
+    : o ? esc(o.binnenkort ? T('Nog niet open. De opening staat gepland {t}.', {t: o.tekst})
+      : T('De opening stond gepland {t}, maar is nog niet bevestigd.', {t: o.tekst}))
     : d.s === 'Geverifieerd'
-    ? 'Online gecontroleerd' + (d.v ? ' op ' + esc(datum(d.v)) : '') + '. Dat zegt niets over de openingsuren van vandaag.'
-    : 'Status te bevestigen. Controleer voor je bezoek of de zaak nog actief is.';
+    ? esc(d.v ? T('Online gecontroleerd op {d}.', {d: datum(d.v)}) : T('Online gecontroleerd.'))
+      + ' ' + T('Dat zegt niets over de openingsuren van vandaag.')
+    : T('Status te bevestigen. Controleer voor je bezoek of de zaak nog actief is.');
   return `<div class="ballon">`
     + (d.u ? `<a class="bnaam" href="/${esc(d.u)}/">${esc(d.n)}</a>` : `<span class="bnaam">${esc(d.n)}</span>`)
-    + `<span class="bmeta">${esc([d.t, [d.a, d.g].filter(Boolean).join(', ')].filter(Boolean).join(' · ') || 'adres nog aan te vullen')}</span>`
-    + (mijnPlek ? `<span class="bafst">Op ${km(afstand(mijnPlek, [d.lat, d.lon]))} van ${plekNaam === 'jou' ? 'jou' : esc(plekNaam)}</span>` : '')
+    + `<span class="bmeta">${esc([T(d.t || ''), [d.a, TP(d.g)].filter(Boolean).join(', ')].filter(Boolean).join(' · ') || T('adres nog aan te vullen'))}</span>`
+    + (mijnPlek ? `<span class="bafst">${esc(plekNaam === 'jou'
+      ? T('Op {km} van jou', {km: km(afstand(mijnPlek, [d.lat, d.lon]))})
+      : T('Op {km} van {plek}', {km: km(afstand(mijnPlek, [d.lat, d.lon])), plek: plekNaam}))}</span>` : '')
     + (d.k || d.i ? `<p>${esc(inkort(d.k || d.i, 160))}</p>` : '')
     + `<p class="bstatus">${status}</p>`
     + `<div class="bacties">`
-      + (d.u ? `<a class="bmeer" href="/${esc(d.u)}/">Meer info</a>` : '')
+      + (d.u ? `<a class="bmeer" href="/${esc(d.u)}/">${T('Meer info')}</a>` : '')
       + `<a class="blink" href="${mapsUrl(d)}" target="_blank" rel="noopener">Google Maps</a>`
     + `</div></div>`;
 }
@@ -290,7 +290,7 @@ function teken() {
   const laag = res.map(d => {
     const m = L.circleMarker([d.lat, d.lon], SPELD_STIJL[d.s] || SPELD_STIJL['Te checken']);
     m.bindPopup(() => ballon(d), {maxWidth: 300, minWidth: 230, autoPanPadding: [24, 24]});
-    m.bindTooltip(d.n + ', ' + d.g, {direction: 'top', offset: [0, -6]});
+    m.bindTooltip(d.n + ', ' + TP(d.g), {direction: 'top', offset: [0, -6]});
     /* Een speld is een svg-pad zonder naam of tabstop. Zodra ze op de kaart staat,
        krijgt ze een naam en is ze met Tab en Enter te bereiken. */
     m.on('add', () => {
@@ -298,7 +298,7 @@ function teken() {
       if (!p || p.hasAttribute('tabindex')) return;
       p.setAttribute('tabindex', '0');
       p.setAttribute('role', 'button');
-      p.setAttribute('aria-label', d.n + ', ' + d.g);
+      p.setAttribute('aria-label', d.n + ', ' + TP(d.g));
       p.addEventListener('keydown', e => {
         if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); m.openPopup(); }
       });
@@ -315,21 +315,22 @@ function teken() {
   }
 
   const zoek = ruweQ.trim();
-  $('aantal').innerHTML = `<b>${telwoord(res.length)}</b> op de kaart`
-    + (zoek ? ` voor <q>${esc(zoek)}</q>` : '');
+  $('aantal').innerHTML = `<b>${telwoord(res.length)}</b> ${T('op de kaart')}`
+    + (zoek ? ` ${T('voor')} <q>${esc(zoek)}</q>` : '');
   /* Zaken die bij de selectie passen maar nog geen ligging hebben, staan alleen
      in de lijst. Dat zeggen we, anders lijkt de kaart er zaken te missen. */
   const zonder = DATA.filter(d => !d.lat && d.s !== 'Gesloten' && match(d)).length;
   const zl = $('zonderligging');
   zl.hidden = !zonder;
-  zl.innerHTML = zonder ? `${zonder === 1 ? 'Eén zaak' : zonder.toLocaleString('nl-BE') + ' zaken'} uit deze selectie `
-    + `${zonder === 1 ? 'heeft' : 'hebben'} nog geen ligging en ${zonder === 1 ? 'staat' : 'staan'} alleen in de `
-    + `<a href="/lijst${staatQuery(ruweQ)}">lijst</a>.` : '';
+  const lijstLink = `<a href="${taalPad('/lijst')}${staatQuery(ruweQ)}">${T('lijst')}</a>`;
+  zl.innerHTML = !zonder ? '' : zonder === 1
+    ? T('Eén zaak uit deze selectie heeft nog geen ligging en staat alleen in de {lijst}.', {lijst: lijstLink})
+    : T('{n} zaken uit deze selectie hebben nog geen ligging en staan alleen in de {lijst}.', {n: nr(zonder), lijst: lijstLink});
   tekenBalk();
 }
 
 function pasAan() {
-  if (!ZICHTBAAR.length) { meld('Geen zaak op de kaart past bij deze zoekopdracht en filters.'); return; }
+  if (!ZICHTBAAR.length) { meld(T('Geen zaak op de kaart past bij deze zoekopdracht en filters.')); return; }
   $('melding').hidden = true;
   if (!f.q && !filtersActief()) { kaart.setView(START, START_ZOOM); return; }
   kaart.fitBounds(L.latLngBounds(ZICHTBAAR.map(d => [d.lat, d.lon])),
@@ -368,12 +369,12 @@ document.getElementById('heel').addEventListener('click', () => {
 });
 
 function laadfout() {
-  $('aantal').textContent = 'De zaken kwamen niet binnen.';
-  $('kaartladen').innerHTML = '<p><b>De zaken kwamen niet binnen.</b> Controleer je verbinding en probeer het opnieuw.</p>'
-    + '<button type="button" class="knop" id="opnieuw">Opnieuw proberen</button>';
+  $('aantal').textContent = T('De zaken kwamen niet binnen.');
+  $('kaartladen').innerHTML = `<p><b>${T('De zaken kwamen niet binnen.')}</b> ${T('Controleer je verbinding en probeer het opnieuw.')}</p>`
+    + `<button type="button" class="knop" id="opnieuw">${T('Opnieuw proberen')}</button>`;
   $('opnieuw').addEventListener('click', () => {
-    $('kaartladen').innerHTML = '<p>De zaken worden geladen.</p>';
-    $('aantal').textContent = 'Zaken laden…';
+    $('kaartladen').innerHTML = `<p>${T('De zaken worden geladen.')}</p>`;
+    $('aantal').textContent = T('Zaken laden…');
     laadData(gereed, laadfout);
   });
 }
@@ -387,13 +388,11 @@ function gereed() {
   $('adreszoek').querySelector('button').disabled = false;
   /* Eén zin die de drie tellingen verbindt: alle zaken, wat op de kaart staat en
      wat (nog) niet, zodat de getallen boven en onder de kaart elkaar niet tegenspreken. */
-  const nl = n => n.toLocaleString('nl-BE');
   const dicht = DATA.filter(d => d.s === 'Gesloten').length;
   const opKaart = DATA.filter(d => d.lat && d.s !== 'Gesloten').length;
   const zonderPlek = DATA.length - dicht - opKaart;
-  $('foot').textContent = `De gids telt ${nl(DATA.length)} zaken: ${nl(opKaart)} staan op de kaart, `
-    + `${nl(zonderPlek)} hebben nog geen ligging en staan alleen in de lijst, `
-    + `${nl(dicht)} zijn gesloten en bewaren we als archief. Bijgewerkt ${BIJGEWERKT}.`;
+  $('foot').textContent = T('De gids telt {n} zaken: {k} staan op de kaart, {z} hebben nog geen ligging en staan alleen in de lijst, {g} zijn gesloten en bewaren we als archief. Bijgewerkt {d}.',
+    {n: nr(DATA.length), k: nr(opKaart), z: nr(zonderPlek), g: nr(dicht), d: taalDatum(BIJGEWERKT)});
   FB.basis = d => d.lat && d.s !== 'Gesloten';
   FB.statussen = STATUS_ALLE.slice(0, 3);
   /* Na een zoekopdracht of filter zoomt de kaart op wat overblijft. Zonder
