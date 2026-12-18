@@ -13,7 +13,7 @@ VAST = ('index.html', 'lijst.html', 'kaart.html', 'afspreken.html', 'over.html',
 FILES = VAST + tuple(artikels.bestand(a) for a in artikels.laad(ROOT))
 
 def main():
-    for name in (*FILES, 'assets', 'data/zaken.json'):
+    for name in (*FILES, 'assets', 'talen', 'data/zaken.json'):
         if not (ROOT / name).exists():
             raise SystemExit(f'STOP: websitebron ontbreekt: {name}')
     if WORK.exists():
@@ -23,6 +23,8 @@ def main():
     for name in FILES:
         shutil.copy2(ROOT / name, site / name)
     shutil.copytree(ROOT / 'assets', site / 'assets')
+    # de bron voor de Franse en Engelse versies (scripts/talen.py); niet zelf online
+    shutil.copytree(ROOT / 'talen', WORK / 'talen')
     previous = json.loads((ROOT / 'data/zaken.json').read_text(encoding='utf-8'))
     if not isinstance(previous, list) or len(previous) < 100:
         raise SystemExit('STOP: de referentiedataset in GitHub is niet bruikbaar.')

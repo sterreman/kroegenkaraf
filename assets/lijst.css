@@ -76,6 +76,31 @@ button{font:inherit;color:inherit}
 .hoofdnav a[aria-current="page"]{border-bottom-color:var(--roest-licht)}
 @media(max-width:760px){.balk .merk img{height:48px}.balk .wrap{gap:0 12px}.balk .merkzin{font-size:14px;letter-spacing:.08em}.hoofdnav{margin-left:-6px;width:calc(100% + 12px);justify-content:space-between}}
 @media(max-width:599px){.hoofdnav{gap:0}.hoofdnav a{padding:0 5px;font-size:15px}}
+/* ---- de taalkiezer (scripts/talen.py zet hem in de balk, op de startpagina in de topbalk) ---- */
+.talen{display:flex;gap:2px;font-family:var(--kop);font-stretch:85%;font-weight:700;font-size:14px;letter-spacing:.06em}
+.talen a{display:inline-flex;align-items:center;justify-content:center;min-width:34px;min-height:44px;padding:0 4px;
+ color:var(--creme2);text-decoration:none;border-bottom:3px solid transparent;box-sizing:border-box}
+.talen a:hover{color:#fff}
+.talen a[aria-current="true"]{color:var(--creme);border-bottom-color:var(--roest-licht)}
+.topbalk .talen{margin-left:auto;font-size:13px}
+.topbalk .talen a{min-height:24px;border-bottom-width:2px}
+/* Op een breed scherm staat alles op één rij; de merkzin mag dan over twee regels lopen
+   en wijkt als het echt te krap wordt. Op een gsm: logo, merkzin en talen bovenaan,
+   het menu op een eigen rij eronder. */
+@media(min-width:761px){.balk .wrap{flex-wrap:nowrap}.balk .merkzin{flex:0 1 auto;min-width:0}
+ .balk .hoofdnav,.balk .talen{flex:0 0 auto}}
+@media(min-width:761px) and (max-width:1040px){.balk .merkzin{display:none}}
+@media(max-width:760px){.balk .merkzin{flex:1 1 0;min-width:0;line-height:1.25}
+ .balk .talen{order:1}.balk .hoofdnav{order:2}}
+/* ---- de korte startpagina in het Frans en het Engels (talen/start.html) ---- */
+.taalintro{max-width:720px;padding:clamp(28px,5vw,48px) 0 8px;font-size:18px;line-height:1.55}
+.taalintro p{margin:0 0 14px}
+.taallead{font-size:20px}
+.taalknoppen{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 18px!important}
+.taalknop{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;background:var(--marine);color:var(--creme);
+ text-decoration:none;font-family:var(--kop);font-stretch:85%;font-weight:700;font-size:17px}
+.taalknop:hover{background:var(--roest-tekst)}
+.taalnoot{font-size:15px;color:var(--inkt2)}
 /* ---- de filterbalk: kleeft bovenaan bij het scrollen ---- */
 .filterbalk{position:sticky;top:0;z-index:40;background:var(--papier);
  border-bottom:1px solid var(--lijn)}

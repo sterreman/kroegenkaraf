@@ -32,8 +32,10 @@ const TAGGROEPEN = [
     'Studentencafé', 'Rustig', 'Trendy', 'Alternatief', 'Speakeasy', 'Date night']],
   ['Voor wie', ['Fietscafé', 'Wandelcafé', 'Gezinsvriendelijk', 'Honden welkom', 'Motorrijders']]
 ];
-const soortLabel = t => t === '_geen' ? 'Soort nog te bepalen' : t;
-const telwoord = n => n === 1 ? '1 zaak' : n.toLocaleString('nl-BE') + ' zaken';
+/* De waarden in de url en in de data blijven Nederlands (p=Henegouwen, t=Bruin café);
+   alleen wat je ziet, gaat door T() uit taal.js. */
+const soortLabel = t => t === '_geen' ? T('Soort nog te bepalen') : T(t);
+const telwoord = n => n === 1 ? T('1 zaak') : T('{n} zaken', {n: nr(n)});
 
 const FB = {
   basis: () => true,
@@ -63,25 +65,25 @@ function keuze(k, v, label, n) {
   const aan = f[k] === v;
   return `<button type="button" class="keuze" data-k="${k}" data-v="${esc(v)}" aria-pressed="${aan}"`
     + `${n === 0 && !aan ? ' data-leeg' : ''}><span>${esc(label)}</span>`
-    + `<span class="n">${n.toLocaleString('nl-BE')}</span></button>`;
+    + `<span class="n">${nr(n)}</span></button>`;
 }
 
 function tekenPaneel(id) {
   const basis = DATA.filter(FB.basis);
   if (id === 'paneel-p') {
     const aanwezig = new Set(basis.map(d => d.p));
-    $('f-prov').innerHTML = keuze('p', '', 'Alle provincies', telMet({p: ''}))
-      + PROV_ORDER.filter(p => aanwezig.has(p)).map(p => keuze('p', p, p, telMet({p}))).join('');
+    $('f-prov').innerHTML = keuze('p', '', T('Alle provincies'), telMet({p: ''}))
+      + PROV_ORDER.filter(p => aanwezig.has(p)).map(p => keuze('p', p, T(p), telMet({p}))).join('');
   } else if (id === 'paneel-t') {
     const aanwezig = new Set(basis.map(d => d.t).filter(Boolean));
     const soorten = [...SOORT_ORDER.filter(s => aanwezig.has(s)),
       ...[...aanwezig].filter(s => !SOORT_ORDER.includes(s)).sort((a, b) => a.localeCompare(b, 'nl'))];
     const zonder = basis.some(d => !d.t);
-    $('f-soort').innerHTML = keuze('t', '', 'Alle soorten', telMet({t: ''}))
-      + soorten.map(t => keuze('t', t, t, telMet({t}))).join('')
-      + (zonder ? keuze('t', '_geen', 'Soort nog te bepalen', telMet({t: '_geen'})) : '');
+    $('f-soort').innerHTML = keuze('t', '', T('Alle soorten'), telMet({t: ''}))
+      + soorten.map(t => keuze('t', t, T(t), telMet({t}))).join('')
+      + (zonder ? keuze('t', '_geen', T('Soort nog te bepalen'), telMet({t: '_geen'})) : '');
   } else if (id === 'paneel-meer') {
-    $('f-status').innerHTML = FB.statussen.map(([v, l]) => keuze('s', v, l, telMet({s: v}))).join('');
+    $('f-status').innerHTML = FB.statussen.map(([v, l]) => keuze('s', v, T(l), telMet({s: v}))).join('');
     /* Kenmerken per thema, in een vaste volgorde; binnen een groep staat het
        meest vastgelegde kenmerk bovenaan. Een kenmerk dat in geen enkele groep
        staat, komt onder Overige, zodat een nieuwe tag nooit verdwijnt. */
@@ -91,16 +93,16 @@ function tekenPaneel(id) {
     const overige = Object.keys(aantal).filter(t => !bekend.has(t));
     const groepen = [...TAGGROEPEN, ['Overige', overige]]
       .map(([naam, ts]) => [naam, ts.filter(t => aantal[t] || f.tags.includes(t))
-        .sort((a, b) => (aantal[b] || 0) - (aantal[a] || 0) || a.localeCompare(b, 'nl'))])
+        .sort((a, b) => (aantal[b] || 0) - (aantal[a] || 0) || T(a).localeCompare(T(b), TAAL))])
       .filter(([, ts]) => ts.length);
     const tagLabel = tag => {
       const aan = f.tags.includes(tag);
       const n = aan ? telMet({}) : telMet({tags: [...f.tags, tag]});
       return `<label class="tag${n === 0 && !aan ? ' leeg' : ''}"><input type="checkbox" value="${esc(tag)}"`
-        + `${aan ? ' checked' : ''}><span>${esc(tag)}</span><span class="n">${n.toLocaleString('nl-BE')}</span></label>`;
+        + `${aan ? ' checked' : ''}><span>${esc(T(tag))}</span><span class="n">${nr(n)}</span></label>`;
     };
     $('f-tags').innerHTML = groepen.map(([naam, ts]) =>
-      `<div class="taggroep" role="group" aria-label="${esc(naam)}"><h3>${esc(naam)}</h3>`
+      `<div class="taggroep" role="group" aria-label="${esc(T(naam))}"><h3>${esc(T(naam))}</h3>`
       + `<div class="taggroepkeuzes">${ts.map(tagLabel).join('')}</div></div>`).join('');
   }
   const n = selectie().length;
@@ -162,23 +164,23 @@ function tekenBalk() {
     k.querySelector('.flabel').hidden = !!waarde;
     k.setAttribute('aria-label', waarde ? label + ': ' + waarde : label);
   };
-  zet('k-p', f.p, 'Provincie');
-  zet('k-t', f.t ? soortLabel(f.t) : '', 'Soort zaak');
+  zet('k-p', f.p ? T(f.p) : '', T('Provincie'));
+  zet('k-t', f.t ? soortLabel(f.t) : '', T('Soort zaak'));
   const meer = (f.s !== '_open' ? 1 : 0) + f.tags.length;
-  zet('k-meer', meer ? 'Meer filters (' + meer + ')' : '', 'Meer filters');
+  zet('k-meer', meer ? T('Meer filters ({n})', {n: meer}) : '', T('Meer filters'));
 
   const chips = [];
-  if (f.p) chips.push(['p', f.p, f.p]);
+  if (f.p) chips.push(['p', f.p, T(f.p)]);
   if (f.t) chips.push(['t', f.t, soortLabel(f.t)]);
-  if (f.s !== '_open') chips.push(['s', f.s, STATUS_CHIP[f.s] || f.s]);
-  f.tags.forEach(tag => chips.push(['tag', tag, tag]));
-  if (f.zin && ZINNEN[f.zin]) chips.push(['zin', f.zin, 'Zin in ' + ZINNEN[f.zin].label]);
+  if (f.s !== '_open') chips.push(['s', f.s, T(STATUS_CHIP[f.s] || f.s)]);
+  f.tags.forEach(tag => chips.push(['tag', tag, T(tag)]));
+  if (f.zin && ZINNEN[f.zin]) chips.push(['zin', f.zin, T('Zin in {x}', {x: T(ZINNEN[f.zin].label)})]);
   const box = $('actief');
   box.hidden = !chips.length;
-  box.innerHTML = chips.length ? '<span class="sr">Actieve filters:</span>'
+  box.innerHTML = chips.length ? `<span class="sr">${T('Actieve filters:')}</span>`
     + chips.map(([k, v, l]) => `<button type="button" class="chip" data-weg="${k}" data-v="${esc(v)}">`
-      + `${esc(l)}<span class="sr"> verwijderen</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3 3 9"/></svg></button>`).join('')
-    + '<button type="button" class="wisfilters" data-wisfilters>Wis filters</button>' : '';
+      + `${esc(l)}<span class="sr"> ${T('verwijderen')}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3 3 9"/></svg></button>`).join('')
+    + `<button type="button" class="wisfilters" data-wisfilters>${T('Wis filters')}</button>` : '';
 
   $('wisq').hidden = !$('q').value;
   const query = staatQuery(ruweQ);

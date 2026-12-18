@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="{{taal}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#132738">
+<title>{{titel}}</title>
+<meta name="description" content="{{beschrijving}}">
+<link rel="canonical" href="{{canonical}}">
+<!--hreflang-->
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/assets/site.webmanifest">
+<script src="/assets/sw-registreer.js" defer></script>
+<meta name="apple-mobile-web-app-title" content="Kroeg &amp; Karaf">
+<meta property="og:title" content="{{titel}}">
+<meta property="og:description" content="{{beschrijving}}">
+<meta property="og:url" content="{{canonical}}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="{{locale}}">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<link rel="stylesheet" href="/assets/lijst.css?v=talen-20261217">
+<link rel="stylesheet" href="/assets/start.css?v=ontwerp-20261214">
+</head>
+<body class="lijstpagina taalstart">
+<a class="naarinhoud" href="#inhoud">{{naar_inhoud}}</a>
+
+<header class="balk">
+ <div class="wrap">
+  <a class="merk" href="/{{taal}}/"><img src="/assets/logo.png" alt="Kroeg &amp; Karaf" width="760" height="575"></a>
+  <p class="merkzin">{{merkzin}}</p>
+  <nav class="hoofdnav" aria-label="Kroeg &amp; Karaf"><a href="/{{taal}}/lijst">{{nav_lijst}}</a><a href="/{{taal}}/kaart">{{nav_kaart}}</a></nav>
+  <!--talen-->
+ </div>
+</header>
+<header class="kop">
+ <div class="wrap kopraster">
+  <h1>{{h1}}</h1>
+  <form class="zoek" role="search" action="/{{taal}}/lijst" method="get">
+   <label class="sr" for="q">{{zoek}}</label>
+   <div class="zoekveld">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.8 12.8 17 17"/></svg>
+    <input type="search" id="q" name="q" placeholder="{{zoek}}" autocomplete="off" spellcheck="false" enterkeyhint="search">
+   </div>
+  </form>
+ </div>
+</header>
+
+<main class="wrap" id="inhoud" tabindex="-1">
+ <section class="taalintro">
+  <p class="taallead">{{intro}}</p>
+  <p>{{onafhankelijk}}</p>
+  <p class="taalknoppen"><a class="taalknop" href="/{{taal}}/lijst">{{naar_lijst}}</a><a class="taalknop" href="/{{taal}}/kaart">{{naar_kaart}}</a></p>
+  <p class="taalnoot">{{taalnoot}} <a href="/" hreflang="nl" lang="nl">kroegenkaraf.be</a></p>
+ </section>
+
+ <section class="provincies" aria-labelledby="provkop">
+  <h2 id="provkop">{{per_provincie}}</h2>
+  <ul class="provlijst"><!--provincies--></ul>
+ </section>
+</main>
+
+<footer class="voet">
+ <div class="wrap">
+  <nav aria-label="{{onderaan}}"><a href="/{{taal}}/" aria-current="page">{{nav_start}}</a><a href="/{{taal}}/lijst">{{nav_lijst}}</a><a href="/{{taal}}/kaart">{{nav_kaart}}</a><a href="/privacy" hreflang="nl">{{nav_privacy}}</a></nav>
+  <p>{{voet}}</p>
+ </div>
+</footer>
+</body>
+</html>
