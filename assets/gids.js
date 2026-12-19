@@ -11,15 +11,16 @@ function geslotenTreffers() {
   return telMet({s: 'Gesloten'});
 }
 function geslotenMelding(n) {
-  return `${n === 1 ? 'Eén gesloten zaak past' : n + ' gesloten zaken passen'} ook bij je zoekopdracht. `
-    + `<button type="button" class="linkknop" data-toongesloten>Toon ${n === 1 ? 'ze' : 'ze erbij'}</button>`;
+  return (n === 1 ? T('Eén gesloten zaak past ook bij je zoekopdracht.')
+      : T('{n} gesloten zaken passen ook bij je zoekopdracht.', {n: nr(n)})) + ' '
+    + `<button type="button" class="linkknop" data-toongesloten>${n === 1 ? T('Toon ze') : T('Toon ze erbij')}</button>`;
 }
 
 function statusRegel(d) {
-  if (d.s === 'Gesloten') return `<span class="zstatus dicht">Gesloten${d.z ? ' sinds ' + esc(d.z) : ''}</span>`;
+  if (d.s === 'Gesloten') return `<span class="zstatus dicht">${d.z ? esc(T('Gesloten sinds {d}', {d: d.z})) : T('Gesloten')}</span>`;
   const o = openingInfo(d);
   if (o) return `<span class="zstatus todo opent">${esc(o.label)}</span>`;
-  if (d.s === 'Te checken') return '<span class="zstatus todo">Status te bevestigen</span>';
+  if (d.s === 'Te checken') return `<span class="zstatus todo">${T('Status te bevestigen')}</span>`;
   return '';
 }
 
@@ -32,12 +33,12 @@ function telKenmerken() {
 function kenmerken(d) {
   const kies = [...d.tags].sort((a, b) => (TAGTEL[a] || 0) - (TAGTEL[b] || 0)).slice(0, 3);
   const ts = d.tags.filter(t => kies.includes(t));
-  return ts.length ? `<span class="ztags">${ts.map(esc).join('<span class="sep" aria-hidden="true"> · </span>')}</span>` : '';
+  return ts.length ? `<span class="ztags">${ts.map(x => esc(T(x))).join('<span class="sep" aria-hidden="true"> · </span>')}</span>` : '';
 }
 
 function rij(d) {
-  const meta = [d.a ? esc(d.a) : '<span class="onbekend">adres nog aan te vullen</span>',
-                d.t ? esc(d.t) : ''].filter(Boolean).join('<span class="sep" aria-hidden="true"> · </span>');
+  const meta = [d.a ? esc(d.a) : `<span class="onbekend">${T('adres nog aan te vullen')}</span>`,
+                d.t ? esc(T(d.t)) : ''].filter(Boolean).join('<span class="sep" aria-hidden="true"> · </span>');
   const binnen = `<span class="ztekst"><span class="znaam">${esc(d.n)}</span>`
     + `<span class="zmeta">${meta}</span>${kenmerken(d)}${statusRegel(d)}</span>`
     + (d.foto ? `<img class="zfoto" src="fotos/${esc(d.foto)}-klein.avif" alt="" width="64" height="64"`
@@ -66,16 +67,17 @@ function gemeenteLink(g) {
     /* op de gemeentepagina staan gesloten zaken onder hun eigen kopjes */
     return `/${pagina}/#${OPENPLAATS.has(g) ? '' : 'gesloten-'}${urlDeel(p)}`;
   }
-  if (f.q && zoekNorm(f.q) === zoekNorm(p)) return '';
-  return '/lijst?q=' + encodeURIComponent(p);
+  if (f.q && (zoekNorm(f.q) === zoekNorm(p) || zoekNorm(f.q) === zoekNorm(TP(p)))) return '';
+  return taalPad('/lijst') + '?q=' + encodeURIComponent(TP(p));
 }
 function plaatsNaam(g) {
-  if (!g) return '<span class="pnaam">Gemeente nog te bepalen</span>';
+  if (!g) return `<span class="pnaam">${T('Gemeente nog te bepalen')}</span>`;
   const u = gemeenteLink(g);
-  const pagina = u && !u.startsWith('/lijst');
+  const pagina = u && !u.startsWith(taalPad('/lijst'));
+  /* De gemeentepagina's bestaan voorlopig alleen in het Nederlands; dat staat in de titel. */
   return u
-    ? `<a class="pnaam" href="${esc(u)}"${pagina ? ` title="Alle cafés in ${esc(hoofdVan(g))}"` : ''}>${esc(g)}</a>`
-    : `<span class="pnaam">${esc(g)}</span>`;
+    ? `<a class="pnaam" href="${esc(u)}"${pagina ? ` title="${esc(T('Alle cafés in {g}', {g: TP(hoofdVan(g))}))}"` : ''}>${esc(TP(g))}</a>`
+    : `<span class="pnaam">${esc(TP(g))}</span>`;
 }
 
 /* ---- Staat uw stamcafé er niet in? --------------------------------------
@@ -121,7 +123,7 @@ function startTip() {
     status.classList.remove('fout');
     const knop = form.querySelector('.meldknop');
     knop.disabled = true;
-    status.textContent = 'Even versturen…';
+    status.textContent = T('Even versturen…');
     try {
       const r = await fetch(form.action, {method: 'POST', body: new FormData(form),
                                           headers: {Accept: 'application/json'}});
@@ -131,7 +133,7 @@ function startTip() {
       status.classList.add('fout');
     } catch (err) {
       status.classList.add('fout');
-      status.textContent = 'Versturen lukte niet. Probeer later opnieuw of mail ons op info@kroegenkaraf.be.';
+      status.textContent = T('Versturen lukte niet. Probeer later opnieuw of mail ons op info@kroegenkaraf.be.');
     }
     knop.disabled = false;
   });
@@ -143,20 +145,20 @@ function render() {
   const dicht = geslotenTreffers();
   const zoek = ruweQ.trim();
   $('aantal').innerHTML = `<b>${telwoord(res.length)}</b>`
-    + (zoek ? ` voor <q>${esc(zoek)}</q>` : '')
-    + (f.s === '_open' ? '<span class="stil">zonder gesloten zaken</span>' : '');
+    + (zoek ? ` ${T('voor')} <q>${esc(zoek)}</q>` : '')
+    + (f.s === '_open' ? `<span class="stil">${T('zonder gesloten zaken')}</span>` : '');
   tekenBalk();
   const L = $('list');
   L.removeAttribute('aria-busy');
   if (!res.length) {
     const knoppen = [];
-    if (filtersActief()) knoppen.push('<button type="button" class="knop" data-wisfilters>Wis filters</button>');
-    if (zoek) knoppen.push('<button type="button" class="knop" data-wiszoek>Wis zoekopdracht</button>');
-    L.innerHTML = '<div class="leeg"><p class="leegkop">Niets gevonden.</p><p>'
+    if (filtersActief()) knoppen.push(`<button type="button" class="knop" data-wisfilters>${T('Wis filters')}</button>`);
+    if (zoek) knoppen.push(`<button type="button" class="knop" data-wiszoek>${T('Wis zoekopdracht')}</button>`);
+    L.innerHTML = `<div class="leeg"><p class="leegkop">${T('Niets gevonden.')}</p><p>`
       + (dicht ? geslotenMelding(dicht)
-        : zoek && filtersActief() ? 'Geen zaak past bij deze zoekopdracht en deze filters samen.'
-        : zoek ? 'Controleer de schrijfwijze of zoek op een gemeente. Staat de zaak er echt niet in? Geef ze hieronder door.'
-        : 'Geen zaak past bij deze filters.')
+        : zoek && filtersActief() ? T('Geen zaak past bij deze zoekopdracht en deze filters samen.')
+        : zoek ? T('Controleer de schrijfwijze of zoek op een gemeente. Staat de zaak er echt niet in? Geef ze hieronder door.')
+        : T('Geen zaak past bij deze filters.'))
       + '</p>' + (knoppen.length ? `<p class="leegknoppen">${knoppen.join('')}</p>` : '') + '</div>';
     tipBijResultaat(!dicht && !filtersActief(), zoek);
     return;
@@ -172,7 +174,7 @@ function render() {
     if (k !== groep) {
       sluitGroep();
       html += `<section class="plaats"><h2 class="plaatskop">${plaatsNaam(d.g)}`
-        + `<span class="pprov">${esc(d.p)}</span><span class="pn" aria-label="${telwoord(perGroep[k])}">${perGroep[k]}</span></h2>`;
+        + `<span class="pprov">${esc(T(d.p))}</span><span class="pn" aria-label="${telwoord(perGroep[k])}">${perGroep[k]}</span></h2>`;
       groep = k; items = '';
     }
     items += rij(d);
@@ -222,15 +224,15 @@ addEventListener('hashchange', naarAnker);
 /* ---- laden ----------------------------------------------------------------- */
 
 function laadfout() {
-  $('aantal').textContent = 'De lijst kwam niet binnen.';
+  $('aantal').textContent = T('De lijst kwam niet binnen.');
   $('list').removeAttribute('aria-busy');
-  $('list').innerHTML = '<div class="leeg"><p class="leegkop">De lijst kwam niet binnen.</p>'
-    + '<p>Controleer je verbinding en probeer het opnieuw.</p>'
-    + '<p class="leegknoppen"><button type="button" class="knop" id="opnieuw">Opnieuw proberen</button></p></div>';
+  $('list').innerHTML = `<div class="leeg"><p class="leegkop">${T('De lijst kwam niet binnen.')}</p>`
+    + `<p>${T('Controleer je verbinding en probeer het opnieuw.')}</p>`
+    + `<p class="leegknoppen"><button type="button" class="knop" id="opnieuw">${T('Opnieuw proberen')}</button></p></div>`;
   $('opnieuw').addEventListener('click', () => {
     $('list').setAttribute('aria-busy', 'true');
-    $('list').innerHTML = '<p class="laden">De zaken worden geladen.</p>';
-    $('aantal').textContent = 'Zaken laden…';
+    $('list').innerHTML = `<p class="laden">${T('De zaken worden geladen.')}</p>`;
+    $('aantal').textContent = T('Zaken laden…');
     laadData(gereed, laadfout);
   });
 }
@@ -240,8 +242,7 @@ function gereed() {
   geladen = true;
   telKenmerken();
   DATA.forEach(d => { if (d.g && d.s !== 'Gesloten') OPENPLAATS.add(d.g); });
-  $('foot').textContent = 'De gids telt ' + DATA.length.toLocaleString('nl-BE')
-    + ' zaken · bijgewerkt ' + BIJGEWERKT;
+  $('foot').textContent = T('De gids telt {n} zaken · bijgewerkt {d}', {n: nr(DATA.length), d: taalDatum(BIJGEWERKT)});
   FB.teken = render;
   FB.naZoeken = () => scrollTo({top: 0});
   startFilterbalk();

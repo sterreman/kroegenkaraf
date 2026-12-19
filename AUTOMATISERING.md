@@ -196,3 +196,27 @@ zonder AI. De pagina `vraag.html` staat in `VAST` in `scripts/prepare_build.py`,
 Sinds 12 december 2026 komen de vragen anoniem in een vragenlog (Durable Object `Teller`,
 exemplaar `log`, 30 dagen, geen IP of locatie). Een cron om 6.00 UTC mailt het overzicht van
 de vorige dag naar `MELDING_AAN` (`scheduled` in `worker/melding.js`).
+
+## Frans en Engels (17 december 2026)
+
+De start, de lijst en de kaart bestaan ook onder `/fr/` en `/en/`. De Nederlandse
+pagina's blijven de bron; `scripts/talen.py` maakt de andere versies na
+`oppad_statisch.py`, in dezelfde bouw. Wat het doet:
+
+- de vaste tekst in `lijst.html` en `kaart.html` vertalen met `talen/vertalingen.json`;
+- `site/assets/taal-fr.js` en `taal-en.js` schrijven: hetzelfde woordenboek voor
+  `assets/taal.js`, dat vertaalt wat de browser tekent (filters, lijst, ballonnetjes);
+- een korte eigen startpagina per taal maken uit `talen/start.html`;
+- hreflang-links en een taalkiezer (NL, FR, EN) zetten, ook op de Nederlandse pagina's;
+- de zes pagina's aan `sitemap-paginas.xml` toevoegen.
+
+De data blijft Nederlands. Soort, kenmerken, provincies en plaatsnamen worden pas bij
+het tonen vertaald (`T()` en `TP()` in `taal.js`), dus de urls blijven gelijk in elke
+taal (`?p=Henegouwen&t=Bruin café`). Zoeken werkt in beide richtingen: op `/fr/` vindt
+"Mons" de cafés in Bergen. Info en Kort, de cafepagina's, de gemeentepagina's en de
+artikels zijn nog alleen Nederlands.
+
+Een nieuwe zin in `lijst.html`, `kaart.html` of in `T('...')` in een script: zet ze in
+`talen/vertalingen.json` onder `fr.tekst` en `en.tekst`. Ontbreekt ze, dan blijft ze
+Nederlands en meldt `talen.log` welke zin het is; de publicatie gaat gewoon door.
+Een plaatsnaam komt alleen in `plaatsen` als de andere taal echt een eigen naam gebruikt.
