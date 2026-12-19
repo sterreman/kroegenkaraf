@@ -33,11 +33,14 @@
      (de ratelimit-bindings PER_IP en SAMEN in wrangler.jsonc);
    - hoogstens FOTOS_PER_DAG foto's per dag in Te beoordelen;
    - een foto moet echt een jpg, png of webp zijn (de eerste bytes tellen,
-     niet wat de browser zegt);
+     niet wat de browser zegt), en wordt daarna opnieuw opgebouwd met alleen
+     de beelddata (worker/fotoschoon.js): wat er verder in of achter het
+     bestand zat, komt nooit op Drive;
    - een verborgen veld dat mensen niet invullen, een minimale
    invultijd, alleen meldingen vanaf de eigen site, en vaste lengtes. */
 import { EmailMessage } from 'cloudflare:email';
 import { vraag, dagoverzicht, vraagPagina } from './vraag.js';
+import { schoneFoto } from './fotoschoon.js';
 
 // De teller van de assistent (Durable Object) moet uit het hoofdbestand komen.
 export { Teller } from './vraag.js';
@@ -321,6 +324,17 @@ async function foto(request, env) {
     if (b.size > MAX_FOTO_BYTES) return antwoord(request, 400, 'Een foto mag hoogstens 15 MB zijn.', slug);
     if (!(await echteFoto(b))) return antwoord(request, 400, 'Dit bestand is geen foto in jpg, png of webp.', slug);
   }
+  // Elke foto opnieuw opbouwen met alleen de beelddata (zie worker/fotoschoon.js).
+  // Wat er verder in of achter het bestand zat, komt zo nooit op Drive.
+  const schoon = [];
+  for (const b of bestanden) {
+    try {
+      schoon.push(new Blob([schoneFoto(await b.arrayBuffer(), b.type)], { type: b.type }));
+    } catch (err) {
+      console.error('foto geweigerd', String(err).slice(0, 200));
+      return antwoord(request, 400, 'Deze foto konden we niet lezen. Probeer een andere, of maak er een schermafdruk van.', slug);
+    }
+  }
   if (!env.GOOGLE_REFRESH_TOKEN || !env.FOTO_TE_BEOORDELEN) {
     return antwoord(request, 503, `Foto's insturen lukt even niet. Mail ze naar ${CONTACT}.`, slug);
   }
@@ -332,7 +346,7 @@ async function foto(request, env) {
     if ((await vandaagBinnen(token, env.FOTO_TE_BEOORDELEN)) + bestanden.length > FOTOS_PER_DAG) {
       return antwoord(request, 429, `Vandaag kwamen er al veel foto's binnen. Probeer het morgen opnieuw, of mail ze naar ${CONTACT}.`, slug);
     }
-    for (const [i, b] of bestanden.entries()) {
+    for (const [i, b] of schoon.entries()) {
       const meta = {
         name: `${zaak} - ${datum} - ${crypto.randomUUID().slice(0, 6)}${bestanden.length > 1 ? '-' + (i + 1) : ''}.${FOTO_TYPES[b.type]}`,
         parents: [env.FOTO_TE_BEOORDELEN],
