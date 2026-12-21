@@ -183,7 +183,8 @@
 .op-groot .optitel{font-size:clamp(40px,4.6vw,64px);line-height:.92}
 
 /* ---- de laatste ronde: een verdwenen café in een marine band ---- */
-.rondeband{background:var(--marine2);color:var(--creme)}
+/* marine2 is lichter dan marine: roest-licht haalt er maar 4,2:1, deze tint 4,8:1 */
+.rondeband{--roest-licht:#f27a54;background:var(--marine2);color:var(--creme)}
 .rondeband .bovenkop{color:var(--roest-licht)}
 .rondeband h2{color:var(--creme)}
 .ronde{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:24px}

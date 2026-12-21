@@ -13,6 +13,7 @@
       "feiten": ["5 wandelingen", "6 tot 9 km", "Van Zoersel tot Westvleteren"],
       "beeld": {
         "bestanden": [
+          {"w": 480, "avif": "/assets/verhalen/herfst/held-480.avif", "webp": "/assets/verhalen/herfst/held-480.webp"},
           {"w": 800, "avif": "/assets/verhalen/herfst/held-800.avif", "webp": "/assets/verhalen/herfst/held-800.webp"},
           {"w": 1600, "avif": "/assets/verhalen/herfst/held-1600.avif", "webp": "/assets/verhalen/herfst/held-1600.webp"}
         ],
@@ -34,6 +35,7 @@
       "feiten": ["5 cafés", "Van Brugge tot Francorchamps"],
       "beeld": {
         "bestanden": [
+          {"w": 480, "avif": "/assets/verhalen/kachel/held-480.avif", "webp": "/assets/verhalen/kachel/held-480.webp"},
           {"w": 800, "avif": "/assets/verhalen/kachel/held-800.avif", "webp": "/assets/verhalen/kachel/held-800.webp"},
           {"w": 1280, "avif": "/assets/verhalen/kachel/held-1280.avif", "webp": "/assets/verhalen/kachel/held-1280.webp"}
         ],
@@ -55,6 +57,7 @@
       "feiten": ["Decap-orgels", "Van Antwerpen tot Mol-Postel"],
       "beeld": {
         "bestanden": [
+          {"w": 480, "avif": "/assets/verhalen/decap/held-480.avif", "webp": "/assets/verhalen/decap/held-480.webp"},
           {"w": 800, "avif": "/assets/verhalen/decap/held-800.avif", "webp": "/assets/verhalen/decap/held-800.webp"},
           {"w": 960, "avif": "/assets/verhalen/decap/held-960.avif", "webp": "/assets/verhalen/decap/held-960.webp"}
         ],
@@ -73,6 +76,7 @@
       "feiten": ["15 haltes", "Met kaart"],
       "beeld": {
         "bestanden": [
+          {"w": 480, "avif": "/assets/verhalen/grens/held-480.avif", "webp": "/assets/verhalen/grens/held-480.webp"},
           {"w": 614, "avif": "/assets/verhalen/grens/held-614.avif", "webp": "/assets/verhalen/grens/held-614.webp"}
         ],
         "breed": 614,
@@ -90,6 +94,7 @@
       "feiten": ["5 haltes", "Met kaart", "Westhoek"],
       "beeld": {
         "bestanden": [
+          {"w": 480, "avif": "/assets/verhalen/alveringem/held-480.avif", "webp": "/assets/verhalen/alveringem/held-480.webp"},
           {"w": 800, "avif": "/assets/verhalen/alveringem/held-800.avif", "webp": "/assets/verhalen/alveringem/held-800.webp"},
           {"w": 1600, "avif": "/assets/verhalen/alveringem/held-1600.avif", "webp": "/assets/verhalen/alveringem/held-1600.webp"}
         ],
@@ -110,6 +115,7 @@
       "feiten": ["6 cafés", "Met kaart", "Westhoek en Henegouwen"],
       "beeld": {
         "bestanden": [
+          {"w": 480, "avif": "/assets/verhalen/boltra/held-480.avif", "webp": "/assets/verhalen/boltra/held-480.webp"},
           {"w": 800, "avif": "/assets/verhalen/boltra/held-800.avif", "webp": "/assets/verhalen/boltra/held-800.webp"},
           {"w": 1280, "avif": "/assets/verhalen/boltra/held-1280.avif", "webp": "/assets/verhalen/boltra/held-1280.webp"}
         ],
@@ -129,6 +135,7 @@
       "feiten": ["10 cafés", "Deel 1 van 3", "West- en Oost-Vlaanderen"],
       "beeld": {
         "bestanden": [
+          {"w": 480, "avif": "/assets/verhalen/wielercafes1/held-480.avif", "webp": "/assets/verhalen/wielercafes1/held-480.webp"},
           {"w": 800, "avif": "/assets/verhalen/wielercafes1/held-800.avif", "webp": "/assets/verhalen/wielercafes1/held-800.webp"},
           {"w": 1280, "avif": "/assets/verhalen/wielercafes1/held-1280.avif", "webp": "/assets/verhalen/wielercafes1/held-1280.webp"}
         ],
@@ -149,6 +156,7 @@
       "feiten": ["10 cafés", "Deel 3 van 3", "Limburg en Wallonië"],
       "beeld": {
         "bestanden": [
+          {"w": 480, "avif": "/assets/verhalen/wielercafes3/held-480.avif", "webp": "/assets/verhalen/wielercafes3/held-480.webp"},
           {"w": 800, "avif": "/assets/verhalen/wielercafes3/held-800.avif", "webp": "/assets/verhalen/wielercafes3/held-800.webp"},
           {"w": 1280, "avif": "/assets/verhalen/wielercafes3/held-1280.avif", "webp": "/assets/verhalen/wielercafes3/held-1280.webp"}
         ],
@@ -169,6 +177,7 @@
       "feiten": ["10 cafés", "Deel 2 van 3", "Antwerpen en Vlaams-Brabant"],
       "beeld": {
         "bestanden": [
+          {"w": 480, "avif": "/assets/verhalen/wielercafes2/held-480.avif", "webp": "/assets/verhalen/wielercafes2/held-480.webp"},
           {"w": 800, "avif": "/assets/verhalen/wielercafes2/held-800.avif", "webp": "/assets/verhalen/wielercafes2/held-800.webp"},
           {"w": 1280, "avif": "/assets/verhalen/wielercafes2/held-1280.avif", "webp": "/assets/verhalen/wielercafes2/held-1280.webp"}
         ],
@@ -187,6 +196,7 @@
       "feiten": ["6 cafés", "Vlaams-Brabant", "Met fietstip"],
       "beeld": {
         "bestanden": [
+          {"w": 480, "avif": "/assets/verhalen/laatstetoog/held-480.avif", "webp": "/assets/verhalen/laatstetoog/held-480.webp"},
           {"w": 800, "avif": "/assets/verhalen/laatstetoog/held-800.avif", "webp": "/assets/verhalen/laatstetoog/held-800.webp"},
           {"w": 1280, "avif": "/assets/verhalen/laatstetoog/held-1280.avif", "webp": "/assets/verhalen/laatstetoog/held-1280.webp"}
         ],
@@ -207,6 +217,7 @@
       "feiten": ["9 cafés", "Van Oostende tot Helchteren", "Met wandel- en fietstips"],
       "beeld": {
         "bestanden": [
+          {"w": 480, "avif": "/assets/verhalen/huisbier/held-480.avif", "webp": "/assets/verhalen/huisbier/held-480.webp"},
           {"w": 800, "avif": "/assets/verhalen/huisbier/held-800.avif", "webp": "/assets/verhalen/huisbier/held-800.webp"},
           {"w": 1280, "avif": "/assets/verhalen/huisbier/held-1280.avif", "webp": "/assets/verhalen/huisbier/held-1280.webp"}
         ],
@@ -226,6 +237,7 @@
       "feiten": ["8 cafés", "Van Mélin tot Chassepierre"],
       "beeld": {
         "bestanden": [
+          {"w": 480, "avif": "/assets/verhalen/mooistedorpen/held-480.avif", "webp": "/assets/verhalen/mooistedorpen/held-480.webp"},
           {"w": 800, "avif": "/assets/verhalen/mooistedorpen/held-800.avif", "webp": "/assets/verhalen/mooistedorpen/held-800.webp"},
           {"w": 1024, "avif": "/assets/verhalen/mooistedorpen/held-1024.avif", "webp": "/assets/verhalen/mooistedorpen/held-1024.webp"}
         ],
@@ -245,6 +257,7 @@
       "feiten": ["10 haltes", "Met kaart", "Van Westvleteren tot Val-Dieu"],
       "beeld": {
         "bestanden": [
+          {"w": 480, "avif": "/assets/verhalen/abdijen/held-480.avif", "webp": "/assets/verhalen/abdijen/held-480.webp"},
           {"w": 800, "avif": "/assets/verhalen/abdijen/held-800.avif", "webp": "/assets/verhalen/abdijen/held-800.webp"},
           {"w": 1600, "avif": "/assets/verhalen/abdijen/held-1600.avif", "webp": "/assets/verhalen/abdijen/held-1600.webp"}
         ],
@@ -264,6 +277,7 @@
       "feiten": ["5 haltes", "Met kaart", "Van Wetteren tot Boechout"],
       "beeld": {
         "bestanden": [
+          {"w": 480, "avif": "/assets/verhalen/refrein/held-480.avif", "webp": "/assets/verhalen/refrein/held-480.webp"},
           {"w": 800, "avif": "/assets/verhalen/refrein/held-800.avif", "webp": "/assets/verhalen/refrein/held-800.webp"},
           {"w": 953, "avif": "/assets/verhalen/refrein/held-953.avif", "webp": "/assets/verhalen/refrein/held-953.webp"}
         ],

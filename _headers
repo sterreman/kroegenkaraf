@@ -1,10 +1,28 @@
-/assets/*
-  Cache-Control: public, max-age=300
-/fotos/*
-  Cache-Control: public, max-age=31536000, immutable
-/data/*
-  Cache-Control: public, max-age=300
+# Cloudflare voegt overlappende regels samen tot een dubbele Cache-Control. Daarom haalt
+# elke specifieke regel eerst de algemene weg (! Cache-Control) en zet dan de eigen waarde.
 /*
   Cache-Control: public, max-age=300
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+/fotos/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+# Lettertypes veranderen niet van inhoud: een jaar.
+/assets/fonts/*.woff2
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+# Beelden bij de artikels en het logo: een maand. Vervang je er een, geef ze dan een nieuwe naam.
+/assets/verhalen/*
+  ! Cache-Control
+  Cache-Control: public, max-age=2592000
+/assets/logo-klein.png
+  ! Cache-Control
+  Cache-Control: public, max-age=2592000
+# Css en js: een dag. Het versienummer (?v=...) in de pagina's telt niet mee in deze regels,
+# en niet elke verwijzing heeft er een; langer zou een vergeten versienummer lang laten hangen.
+/assets/*.css
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+/assets/*.js
+  ! Cache-Control
+  Cache-Control: public, max-age=86400

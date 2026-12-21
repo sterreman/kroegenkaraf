@@ -140,7 +140,43 @@ function startTip() {
 }
 startTip();
 
+/* Alle zaken in een keer tekenen legt een gsm seconden stil. Daarom eerst wat er in beeld
+   past, en de rest in kleine stukken daarachter. Wie een plek verderop nodig heeft (een
+   anker, terugkeren na een cafépagina), roept eerst tekenRest() op. */
+const EERSTE = 40, STUK = 40;   /* zaken; een gemeente blijft altijd in een stuk */
+let rest = [];
+let ronde = 0;
+
+function groepHtml(zaken) {
+  const d = zaken[0];
+  return `<section class="plaats"><h2 class="plaatskop">${plaatsNaam(d.g)}`
+    + `<span class="pprov">${esc(T(d.p))}</span><span class="pn" aria-label="${telwoord(zaken.length)}">${zaken.length}</span></h2>`
+    + `<ul class="zaken">${zaken.map(rij).join('')}</ul></section>`;
+}
+function volgendStuk(hoeveel) {
+  let html = '', n = 0;
+  while (rest.length && n < hoeveel) {
+    const groep = rest.shift();
+    html += groepHtml(groep);
+    n += groep.length;
+  }
+  return html;
+}
+function tekenRest() {
+  if (rest.length) $('list').insertAdjacentHTML('beforeend', volgendStuk(Infinity));
+}
+function tekenVerder(nr) {
+  if (!rest.length) return;
+  straks(() => {
+    if (nr !== ronde) return;   /* intussen is er gezocht of gefilterd */
+    $('list').insertAdjacentHTML('beforeend', volgendStuk(STUK));
+    tekenVerder(nr);
+  });
+}
+
 function render() {
+  ronde++;
+  rest = [];
   const res = selectie();
   const dicht = geslotenTreffers();
   const zoek = ruweQ.trim();
@@ -164,23 +200,14 @@ function render() {
     return;
   }
   tipBijResultaat(false, zoek);
-  let html = dicht ? `<p class="melding">${geslotenMelding(dicht)}</p>` : '';
-  let groep = null, items = '';
-  const perGroep = {};
-  res.forEach(d => { const k = d.p + '|' + d.g; perGroep[k] = (perGroep[k] || 0) + 1; });
-  const sluitGroep = () => { if (groep) html += `<ul class="zaken">${items}</ul></section>`; };
-  for (const d of res) {
+  let groep = null;
+  for (const d of res) {   /* DATA staat op provincie en gemeente, dus elke groep is aaneengesloten */
     const k = d.p + '|' + d.g;
-    if (k !== groep) {
-      sluitGroep();
-      html += `<section class="plaats"><h2 class="plaatskop">${plaatsNaam(d.g)}`
-        + `<span class="pprov">${esc(T(d.p))}</span><span class="pn" aria-label="${telwoord(perGroep[k])}">${perGroep[k]}</span></h2>`;
-      groep = k; items = '';
-    }
-    items += rij(d);
+    if (k !== groep) { rest.push([]); groep = k; }
+    rest[rest.length - 1].push(d);
   }
-  sluitGroep();
-  L.innerHTML = html;
+  L.innerHTML = (dicht ? `<p class="melding">${geslotenMelding(dicht)}</p>` : '') + volgendStuk(EERSTE);
+  tekenVerder(ronde);
 }
 
 /* ---- terugkeren op dezelfde plek ---------------------------------------- */
@@ -195,7 +222,7 @@ function herstelPlek() {
   if (nav !== 'back_forward') return false;
   try {
     const p = JSON.parse(sessionStorage.getItem(PLEK) || 'null');
-    if (p && p.u === location.search) { scrollTo(0, p.y); return true; }
+    if (p && p.u === location.search) { tekenRest(); scrollTo(0, p.y); return true; }
   } catch (e) {}
   return false;
 }
@@ -213,6 +240,7 @@ function naarAnker() {
     wisAlles(); f.s = '';
     render();
   }
+  tekenRest();
   const el = document.querySelector(`.zaak[data-i="${DATA[i]._i}"]`);
   if (!el) return;
   el.classList.add('gevonden');
@@ -248,6 +276,7 @@ function gereed() {
   startFilterbalk();
   render();
   if (location.hash === '#tip') {
+    tekenRest();
     tipOpen(TIPGEMEENTE ? 'zaak' : '');
     $('tip').scrollIntoView({block: 'start'});
   } else if (location.hash) naarAnker();

@@ -15,7 +15,7 @@
   --roest-licht:#ef6a40;     /* roest op marine: 5,1:1 */
   --creme2:#c9cfd4;          /* stille tekst op marine: 9:1 */
   --lijn:#d9ccb6;
-  --kop:"Archivo","Arial Narrow","Roboto Condensed",sans-serif;
+  --kop:"Archivo","Archivo Reserve","Arial Narrow","Roboto Condensed",sans-serif;
   --lees:"Petrona",Georgia,"Times New Roman",serif;
   --sp:clamp(16px,4vw,32px);
 }
