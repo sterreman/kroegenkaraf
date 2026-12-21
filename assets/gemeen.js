@@ -87,8 +87,9 @@ function match(d) {
        zaken uit die plaats. Anders duikt bij "Haacht" ook een Gents café op
        omdat brouwerij Haacht in de beschrijving staat. */
     const q = zoekNorm(f.q);
-    if (PLAATSEN.has(q) ? !d._g.includes(q)
-      : !(d._k.includes(q) || d._ks.includes(zonderSpatie(q)))) return false;
+    if (PLAATSEN.has(q)) return d._g.includes(q);
+    zoeksleutel(d);
+    if (!(d._k.includes(q) || d._ks.includes(zonderSpatie(q)))) return false;
   }
   return true;
 }
@@ -119,6 +120,28 @@ function staatQuery(ruweQ) {
   return s ? '?' + s : '';
 }
 
+/* De zoeksleutel van een zaak: _k en _ks, over de hele tekst. Voor vijfduizend zaken
+   samen is dat veel werk, dus pas als er gezocht wordt, of vooraf in kleine stukken
+   zodra de pagina er staat. Zo wacht niemand erop. */
+function zoeksleutel(d) {
+  if (d._k !== undefined) return;
+  /* Op een Franse of Engelse pagina zoek je ook op de namen in die taal:
+     Mons, Liège, Anvers, café brun, terrasse. */
+  const vertaald = TAAL === 'nl' ? [] : [TP(d.g), T(d.p), T(d.t || ''), ...d.tags.map(t => T(t))];
+  d._k = zoekNorm([d.n, d.g, d.p, d.a, d.i, d.t, ...d.tags, ...vertaald].join(' '));
+  d._ks = zonderSpatie(d._k);
+}
+/* Safari kent requestIdleCallback niet. */
+const straks = window.requestIdleCallback
+  ? fn => requestIdleCallback(fn, {timeout: 400}) : fn => setTimeout(fn, 16);
+function zoeksleutelsVooraf(i = 0) {
+  straks(() => {
+    const tot = Math.min(i + 100, DATA.length);
+    for (; i < tot; i++) zoeksleutel(DATA[i]);
+    if (i < DATA.length) zoeksleutelsVooraf(i);
+  });
+}
+
 /* Een gedeelde json voor beide pagina's, zodat de browser ze maar een keer haalt.
    De zoeksleutel wordt hier gezet en niet in het bouwscript: dat scheelt bijna
    een derde van het bestand. */
@@ -127,27 +150,34 @@ function laadData(dan, fout) {
     .then(r => { if (!r.ok) throw new Error(r.status + ' ' + r.statusText); return r.json(); })
     .then(rijen => {
       DATA = rijen;
-      const sorteerwoord = s => norm(s).replace(/^[^a-z0-9]+/, '');
-      const alfabetisch = (a, b) => sorteerwoord(a).localeCompare(
-        sorteerwoord(b), 'nl', {sensitivity: 'base'});
+      /* Provincies en gemeenten keren duizenden keren terug: elk woord maar een keer omzetten. */
+      const woorden = new Map();
+      const sorteerwoord = s => {
+        let w = woorden.get(s);
+        if (w === undefined) woorden.set(s, w = norm(s).replace(/^[^a-z0-9]+/, ''));
+        return w;
+      };
+      const volgorde = new Intl.Collator('nl', {sensitivity: 'base'}).compare;
+      const alfabetisch = (a, b) => a === b ? 0 : volgorde(sorteerwoord(a), sorteerwoord(b));
       DATA.sort((a, b) =>
         alfabetisch(a.p, b.p)
         || Number(!a.g) - Number(!b.g)
         || alfabetisch(a.g, b.g)
         || alfabetisch(a.n, b.n));
+      const plaatsdelen = new Map();
       DATA.forEach((d, i) => {
         d.tags = Array.isArray(d.tags) ? [...new Set(d.tags.filter(t => typeof t === 'string' && t))] : [];
-        /* Op een Franse of Engelse pagina zoek je ook op de namen in die taal:
-           Mons, Liège, Anvers, café brun, terrasse. */
-        const vertaald = TAAL === 'nl' ? [] : [TP(d.g), T(d.p), T(d.t || ''), ...d.tags.map(t => T(t))];
-        d._k = zoekNorm([d.n, d.g, d.p, d.a, d.i, d.t, ...d.tags, ...vertaald].join(' '));
-        d._ks = zonderSpatie(d._k);
-        d._g = [...new Set([d.g, TP(d.g)].join('(').split(/[()]/).map(x => zoekNorm(x)).filter(Boolean))];
-        d._g.forEach(x => PLAATSEN.add(x));
+        if (!plaatsdelen.has(d.g)) {
+          const delen = [...new Set([d.g, TP(d.g)].join('(').split(/[()]/).map(x => zoekNorm(x)).filter(Boolean))];
+          delen.forEach(x => PLAATSEN.add(x));
+          plaatsdelen.set(d.g, delen);
+        }
+        d._g = plaatsdelen.get(d.g);
         d._i = i;
         if (!PROV_ORDER.includes(d.p)) PROV_ORDER.push(d.p);
       });
       dan();
+      zoeksleutelsVooraf();
     })
     .catch(err => {
       console.error('zaken.json kwam niet binnen:', err);

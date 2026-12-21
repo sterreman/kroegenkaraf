@@ -62,3 +62,23 @@
   src: url(petrona-latin-wght-italic.woff2) format('woff2');
   unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
 }
+
+/* De reserveletter tot Archivo binnen is: Arial (of Roboto op Android), per breedte van
+   Archivo geschaald tot dezelfde regellengte. Zo breken titels meteen op dezelfde plaats
+   en verspringt de pagina niet bij het wisselen. De schaal is gemeten: Archivo / Arial. */
+@font-face { font-family: 'Archivo Reserve'; font-weight: 100 550; font-stretch: 62% 74%; size-adjust: 73%; ascent-override: 120.3%; descent-override: 28.8%; line-gap-override: 0%;
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Roboto'), local('Roboto-Regular'); }
+@font-face { font-family: 'Archivo Reserve'; font-weight: 551 900; font-stretch: 62% 74%; size-adjust: 73%; ascent-override: 120.3%; descent-override: 28.8%; line-gap-override: 0%;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Roboto Bold'), local('Roboto-Bold'); }
+@font-face { font-family: 'Archivo Reserve'; font-weight: 100 550; font-stretch: 75% 86%; size-adjust: 85%; ascent-override: 103.3%; descent-override: 24.7%; line-gap-override: 0%;
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Roboto'), local('Roboto-Regular'); }
+@font-face { font-family: 'Archivo Reserve'; font-weight: 551 900; font-stretch: 75% 86%; size-adjust: 85%; ascent-override: 103.3%; descent-override: 24.7%; line-gap-override: 0%;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Roboto Bold'), local('Roboto-Bold'); }
+@font-face { font-family: 'Archivo Reserve'; font-weight: 100 550; font-stretch: 87% 93%; size-adjust: 88%; ascent-override: 99.8%; descent-override: 23.9%; line-gap-override: 0%;
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Roboto'), local('Roboto-Regular'); }
+@font-face { font-family: 'Archivo Reserve'; font-weight: 551 900; font-stretch: 87% 93%; size-adjust: 88%; ascent-override: 99.8%; descent-override: 23.9%; line-gap-override: 0%;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Roboto Bold'), local('Roboto-Bold'); }
+@font-face { font-family: 'Archivo Reserve'; font-weight: 100 550; font-stretch: 94% 125%; size-adjust: 97%; ascent-override: 90.5%; descent-override: 21.6%; line-gap-override: 0%;
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Roboto'), local('Roboto-Regular'); }
+@font-face { font-family: 'Archivo Reserve'; font-weight: 551 900; font-stretch: 94% 125%; size-adjust: 97%; ascent-override: 90.5%; descent-override: 21.6%; line-gap-override: 0%;
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Roboto Bold'), local('Roboto-Bold'); }
