@@ -11,7 +11,7 @@
         },
         "KK00458": {
           "anker": "moskes",
-          "label": "Halte 6: Moskes, achter een gesloten deur"
+          "label": "Halte 6: moskes, achter een gesloten deur"
         },
         "KK01548": {
           "anker": "koewacht",
@@ -706,6 +706,52 @@
             "bestand": "/assets/verhalen/refrein/hollywood-720.webp",
             "bron": "Foto: © Patrick Van Dyck"
           }
+        }
+      }
+    },
+    {
+      "url": "/cafes-met-volksspelen",
+      "titel": "Cafés met volksspelen",
+      "cafes": {
+        "KK02738": {
+          "anker": "helleketel",
+          "label": "Halte 1: puddespel, ruige tik, ringwerpen en hoefijzers"
+        },
+        "KK03265": {
+          "anker": "legendoorn",
+          "label": "Halte 2: mannetjesspel, topspel, schuiftafel en boltra"
+        },
+        "KK02638": {
+          "anker": "havermuis",
+          "label": "Halte 3: door den uil bollen, hoefijzers en liggende wip"
+        },
+        "KK02767": {
+          "anker": "speelman",
+          "label": "Halte 4: twintig oude volksspelen in één herberg"
+        },
+        "KK02298": {
+          "anker": "vlissinghe",
+          "label": "Halte 5: een bolbaan in een ommuurde tuin"
+        },
+        "KK01269": {
+          "anker": "hengst",
+          "label": "Halte 6: bakschieten boven op de Valkenberg"
+        },
+        "KK00798": {
+          "anker": "amisreunis",
+          "label": "Halte 7: jeu de fer, het spel van Doornik"
+        },
+        "KK02079": {
+          "anker": "greunenond",
+          "label": "Halte 8: mijole, het schijvenspel van de geuzestreek"
+        },
+        "KK00106": {
+          "anker": "pelikaan",
+          "label": "Halte 9: Leberschuss, met kroonkurken en pinten"
+        },
+        "KK00449": {
+          "anker": "fortuin",
+          "label": "Halte 10: pitjesbak, sjoelbak en nageltje klop"
         }
       }
     }
