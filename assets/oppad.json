@@ -285,6 +285,42 @@
         "hoog": 450,
         "alt": "Café In den Eik in Gierle, een wit dorpscafé met donkere ramen naast de kerk"
       }
+    },
+    {
+      "id": "cafes-met-volksspelen",
+      "thema": "volksspelen",
+      "datum": "2026-12-25",
+      "url": "/cafes-met-volksspelen",
+      "rubriek": "Volksspelen",
+      "titel": "Cafés met volksspelen",
+      "omschrijving": "Van hoefijzers in Watou tot kroonkurken in Antwerpen: tien cafés waar het spel nog op tafel staat.",
+      "feiten": [
+        "10 cafés",
+        "Met kaart",
+        "Van Watou tot Meer"
+      ],
+      "beeld": {
+        "bestanden": [
+          {
+            "w": 480,
+            "avif": "/assets/verhalen/volksspelen/held-480.avif",
+            "webp": "/assets/verhalen/volksspelen/held-480.webp"
+          },
+          {
+            "w": 800,
+            "avif": "/assets/verhalen/volksspelen/held-800.avif",
+            "webp": "/assets/verhalen/volksspelen/held-800.webp"
+          },
+          {
+            "w": 1600,
+            "avif": "/assets/verhalen/volksspelen/held-1600.avif",
+            "webp": "/assets/verhalen/volksspelen/held-1600.webp"
+          }
+        ],
+        "breed": 800,
+        "hoog": 450,
+        "alt": "Lijntekening van een sjoelbak met schijven, een pitjesbak met drie dobbelstenen en een glas bier op een donkerblauwe tafel"
+      }
     }
   ]
 }
