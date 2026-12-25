@@ -131,7 +131,7 @@ def main():
             'index.html')
     t = zet_in_head(t, 'start', ld({'@graph': [
         {'@type': 'WebSite', '@id': f'{ORIGIN}/#website', 'url': f'{ORIGIN}/', 'name': 'Kroeg & Karaf',
-         'description': 'De onafhankelijke gids voor Belgische cafés', 'inLanguage': 'nl-BE',
+         'description': 'De onafhankelijke cafégids van België', 'inLanguage': 'nl-BE',
          'publisher': {'@id': UITGEVER['@id']}},
         UITGEVER]}), 'index.html')
     pad.write_text(t, encoding='utf-8')
