@@ -1847,13 +1847,14 @@ def ontdek_pool(data):
     elke online gecontroleerde zaak met een beschrijving van minstens
     ONTDEK_WOORDEN woorden. Zo groeit de pool vanzelf mee met elke Info die
     wordt uitgeschreven. Gesorteerd op ID, zodat elke bezoeker dezelfde
-    volgorde ziet."""
+    volgorde ziet. Een zomer- of winterbar buiten haar seizoen is dicht en doet niet
+    mee; ze keert vanzelf terug zodra haar seizoen begint."""
     vast = json.loads((SITE / 'assets/ontdek.json').read_text(encoding='utf-8')).get('ids', [])
     per_id = {d.get('id'): d for d in data if d.get('id')}
     ids = {i for i in vast if i in per_id}
     ids |= {d['id'] for d in data if d.get('id') and d.get('s') == 'Geverifieerd'
             and len((d.get('i') or '').split()) >= ONTDEK_WOORDEN}
-    return sorted(ids)
+    return sorted(i for i in ids if seizoenslabel(per_id[i]) != 'Nu buiten seizoen')
 
 
 # ---- het rooster van Ontdek deze cafés --------------------------------------
