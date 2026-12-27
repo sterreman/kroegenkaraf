@@ -242,7 +242,14 @@ for r, la, lo, waarom in buiten:
 for r, la, lo in grof:
     print(f'  LET OP: {r["Naam"]}, {r["Gemeente"]} heeft een grove coordinaat '
           f'({la}, {lo}), dat is eerder het dorp dan het adres')
-stapels = {k: v for k, v in punten.items() if len(v) > 1}
+# Zaken op hetzelfde adres (een café en zijn opvolger, of twee zaken in een pand)
+# horen op hetzelfde punt; alleen verschillende adressen op een punt zijn verdacht.
+def adres_sleutel(r):
+    return slug(r.get('Adres') or ''), slug(r.get('Gemeente') or '')
+
+
+stapels = {k: v for k, v in punten.items() if len(v) > 1
+           and (len({adres_sleutel(r) for r in v}) > 1 or not adres_sleutel(v[0])[0])}
 for (la, lo), rs in sorted(stapels.items(), key=lambda x: -len(x[1])):
     print(f'  LET OP: {len(rs)} zaken staan op exact ({la}, {lo}): '
           + ', '.join(f'{r["Naam"]} ({r["Gemeente"]})' for r in rs)
@@ -300,13 +307,16 @@ if stuk:
 # die datum gaat naar de site, als 'op'; de rest van de Notitie blijft intern.
 # Wat de site ermee toont (label, startpagina) hangt af van de status en de datum.
 OPENT = re.compile(r'(?<![\w-])opent\s*:\s*(\d{4})-(\d{1,2})(?:-(\d{1,2}))?\b', re.I)
+# Een mislukte poging: "Opent: begin 2027" of "opent: 1/2". Een gewone zin met
+# "... apart opent: dat wijst op ..." is er geen.
+OPENT_POGING = re.compile(r'(?<![\w-])(?:Opent\s*:|opent\s*:\s*\d)')
 
 
 def opent(r, number):
     notitie = r.get('Notitie') or ''
     m = OPENT.search(notitie)
     if not m:
-        if re.search(r'(?<![\w-])opent\s*:', notitie, re.I):
+        if OPENT_POGING.search(notitie):
             print(f'  LET OP: csv-rij {number} noemt Opent: in de Notitie, maar niet als '
                   f'"Opent: JJJJ-MM" of "Opent: JJJJ-MM-DD"; niet meegenomen.')
         return ''
@@ -359,12 +369,15 @@ with open(f'{SITE}/data/zaken.json', 'w', encoding='utf-8') as fp:
 # wat er al met de hand in stond; bij dezelfde ID wint de Notitie. Alleen de kopie
 # in site/ wordt aangepast, de repo blijft onaangeroerd.
 PAS_OPEN = re.compile(r'pas open\s*:\s*(\d{4})-(\d{1,2})\s+(nieuw|heropend)\b', re.I)
+# Een mislukte poging: "Pas open: oktober 2026" of "Pas open 2026-10". Een werknotitie
+# als "geen Pas open: overname zonder sluiting" of "pas open sinds de zomer" is er geen.
+PAS_OPEN_POGING = re.compile(r'(?<!geen )\bpas open\s*(?::|\d)', re.I)
 uit_notitie = {}
 for number, r in enumerate(rows, 2):
     notitie = r.get('Notitie') or ''
-    if 'pas open' not in notitie.lower():
-        continue
     m = PAS_OPEN.search(notitie)
+    if not m and not PAS_OPEN_POGING.search(notitie):
+        continue
     zid = (r.get('ID') or '').strip()
     if not m or not zid:
         print(f'  LET OP: csv-rij {number} noemt Pas open in de Notitie, maar niet als '
