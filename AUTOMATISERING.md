@@ -103,6 +103,9 @@ De knop Toon zes andere neemt zaken uit de tweede helft van de huidige ronde, ni
 De tegel Laatste ronde werkt op dezelfde manier met een eigen rooster (`ronderooster`, een zaak
 per dag, alleen zaken die minstens drie maanden dicht zijn). De knop Een ander verdwenen cafe
 loopt verder in de tweede helft van die ronde.
+Een zomer- of winterbar buiten haar seizoen (tag Zomerbar of Winterbar) zit niet in de pool van
+Ontdek; ze komt er vanzelf weer in als haar seizoen begint. Zet die tags dus niet op een cafe dat
+het hele jaar open is en in de zomer ook een zomerbar heeft.
 
 ## Eigen formulieren: melden en foto's (6 november 2026)
 
