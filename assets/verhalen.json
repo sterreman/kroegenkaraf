@@ -708,6 +708,54 @@
           }
         }
       }
+    },
+    {
+      "url": "/kroeg-van-gert-en-viktor",
+      "titel": "Waar komt de bruine kroeg van Gert en Viktor?",
+      "cafes": {
+        "KK00061": {
+          "anker": "snor",
+          "label": "Halte 1: verbouwd en toch zichzelf gebleven"
+        },
+        "KK00081": {
+          "anker": "drbeer",
+          "label": "Halte 2: bier op voorschrift"
+        },
+        "KK00022": {
+          "anker": "batavier",
+          "label": "Halte 3: vroeger 't Papegaaike"
+        },
+        "KK00043": {
+          "anker": "licht",
+          "label": "Halte 4: lambrisering, en die is echt"
+        },
+        "KK04162": {
+          "anker": "barduport",
+          "label": "Halte 5: bruin café met een bekroonde wijnkaart"
+        },
+        "KK00080": {
+          "anker": "dentros",
+          "label": "Halte 6: de tafels aan de kant"
+        },
+        "KK00119": {
+          "anker": "kerkschip",
+          "label": "Halte 7: een pint in een betonnen schip",
+          "beeld": {
+            "bestand": "/assets/verhalen/bruinekroeg/kerkschip-720.webp",
+            "bron": "Foto: Smiley.toerist, CC BY-SA 4.0",
+            "links": [
+              {
+                "tekst": "Smiley.toerist",
+                "url": "https://commons.wikimedia.org/wiki/File:Sint_jozef_kerkschip_in_Antwerpen.jpg"
+              },
+              {
+                "tekst": "CC BY-SA 4.0",
+                "url": "https://creativecommons.org/licenses/by-sa/4.0/deed.nl"
+              }
+            ]
+          }
+        }
+      }
     }
   ]
 }

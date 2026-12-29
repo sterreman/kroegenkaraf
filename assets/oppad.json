@@ -285,6 +285,47 @@
         "hoog": 450,
         "alt": "Café In den Eik in Gierle, een wit dorpscafé met donkere ramen naast de kerk"
       }
+    },
+    {
+      "id": "kroeg-van-gert-en-viktor",
+      "thema": "antwerpen",
+      "datum": "2026-12-30",
+      "url": "/kroeg-van-gert-en-viktor",
+      "rubriek": "Caféverhalen",
+      "titel": "Waar komt de bruine kroeg van Gert en Viktor?",
+      "omschrijving": "Gert en Viktor Verhulst openen een café in Antwerpen, maar zeggen niet waar. Wij puzzelden mee en vonden onderweg zeven cafés die al open zijn.",
+      "feiten": [
+        "7 cafés",
+        "Met kaart",
+        "Het Eilandje in Antwerpen"
+      ],
+      "beeld": {
+        "bestanden": [
+          {
+            "w": 480,
+            "avif": "/assets/verhalen/bruinekroeg/held-480.avif",
+            "webp": "/assets/verhalen/bruinekroeg/held-480.webp"
+          },
+          {
+            "w": 800,
+            "avif": "/assets/verhalen/bruinekroeg/held-800.avif",
+            "webp": "/assets/verhalen/bruinekroeg/held-800.webp"
+          },
+          {
+            "w": 1200,
+            "avif": "/assets/verhalen/bruinekroeg/held-1200.avif",
+            "webp": "/assets/verhalen/bruinekroeg/held-1200.webp"
+          }
+        ],
+        "breed": 800,
+        "hoog": 450,
+        "alt": "Straatnaambord van de Napoleonkaai in Antwerpen met daarachter de rode toren van het MAS bij valavond",
+        "bron": {
+          "maker": "Sandratrbln",
+          "licentie": "CC BY-SA 4.0",
+          "licentieurl": "https://creativecommons.org/licenses/by-sa/4.0/deed.nl"
+        }
+      }
     }
   ]
 }
