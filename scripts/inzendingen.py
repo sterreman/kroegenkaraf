@@ -37,6 +37,9 @@ MAX_BYTES = 15 * 1024 * 1024
 OK = {'goedgekeurd', 'ok', 'ja', 'akkoord'}
 # zo noemt worker/melding.js de foto's: "<zaak> - <datum> - <code>[-<nr>].<ext>"
 NAAM_FORMULIER = re.compile(r'^(.+) - (\d{4}-\d{2}-\d{2}) - [0-9a-f]{6}(?:-\d+)?\.[a-z]+$', re.I)
+# de code achteraan die naam ("852228" of "852228-3"), waarmee een Notitie-regel
+# "Eerste foto: 852228-3" een foto vooraan zet (zie cafepaginas.py)
+CODE_FORMULIER = re.compile(r' - ([0-9a-f]{6}(?:-\d+)?)\.[a-z]+$', re.I)
 
 
 def kolom(koppen, *zoek, niet=()):
@@ -128,8 +131,10 @@ def haal_drive_map(map_id, uit):
             print(f'  LET OP: {meta["name"]} niet binnengehaald: {exc}')
             doel.unlink(missing_ok=True)
             continue
+        code = CODE_FORMULIER.search(meta.get('name', ''))
         uit.append({'slug': slug, 'zaak': zaak, 'bestand': str(doel), 'naam': prop.get('naam', ''),
-                    'datum': prop.get('datum') or meta.get('createdTime', '')[:10]})
+                    'datum': prop.get('datum') or meta.get('createdTime', '')[:10],
+                    'code': code.group(1).lower() if code else ''})
         n += 1
     print(f'Inzendingen: {n} goedgekeurde foto\'s uit het eigen formulier binnengehaald.')
 

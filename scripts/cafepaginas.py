@@ -789,6 +789,10 @@ def fotoblok(d):
             '</div></div>')
 
 
+def it_code(it):
+    return (it.get('code') or '').lower()
+
+
 def voeg_inzendingen_toe(data):
     """Goedgekeurde bezoekersfoto's (zie inzendingen.py) bij de juiste zaak zetten."""
     pad = Path('inzendingen.json')
@@ -802,6 +806,7 @@ def voeg_inzendingen_toe(data):
     for d in data:
         per_zaak.setdefault(f'{d["n"]}, {d["g"]}' if d.get('g') else d['n'], []).append(d)
     gekoppeld = 0
+    items = []
     for it in json.loads(pad.read_text(encoding='utf-8')):
         slug = (it.get('slug') or '').strip('/')
         if slug:
@@ -810,6 +815,11 @@ def voeg_inzendingen_toe(data):
             treffers = per_zaak.get(it.get('zaak', ''), [])
             d = treffers[0] if len(treffers) == 1 else None
             slug = it.get('zaak', '')
+        items.append((it, slug, d))
+    # een foto die de Notitie als "Eerste foto: <code>" aanwijst, komt vooraan;
+    # de rest blijft in de volgorde waarin ze binnenkwamen (sort is stabiel)
+    items.sort(key=lambda x: not (x[2] and x[2].get('fe') and it_code(x[0]) == x[2]['fe']))
+    for it, slug, d in items:
         if d is None:
             print(f'  LET OP: bezoekersfoto voor {slug} hoort bij geen enkele zaak (of bij meer dan een)')
             continue
