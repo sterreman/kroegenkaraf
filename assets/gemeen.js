@@ -43,6 +43,10 @@ const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u03
    _ks is dezelfde sleutel zonder spaties, zodat ook "hoekcity" werkt. */
 const zoekNorm = s => norm(s).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const zonderSpatie = s => s.replace(/ /g, '');
+const alleWoorden = (k, q) => {
+  const w = q.split(' ').filter(Boolean);
+  return w.length > 1 && w.every(x => k.includes(x));
+};
 const esc = s => (s || '').replace(/[&<>"]/g, c =>
   ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 
@@ -89,7 +93,10 @@ function match(d) {
     const q = zoekNorm(f.q);
     if (PLAATSEN.has(q)) return d._g.includes(q);
     zoeksleutel(d);
-    if (!(d._k.includes(q) || d._ks.includes(zonderSpatie(q)))) return false;
+    /* Eerst de hele zoekterm als één stuk tekst (of zonder spaties: "cd4you").
+       Lukt dat niet, dan volstaat het dat elk woord ergens voorkomt, zodat
+       "heist op den berg mechel" ook De Kosmonaut aan de Mechelsesteenweg vindt. */
+    if (!(d._k.includes(q) || d._ks.includes(zonderSpatie(q)) || alleWoorden(d._k, q))) return false;
   }
   return true;
 }
