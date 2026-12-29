@@ -332,6 +332,18 @@ def opent(r, number):
     return f'{jaar}-{maand:02d}' + (f'-{dag:02d}' if dag else '')
 
 
+# ---- eerste bezoekersfoto uit de Notitie --------------------------------------
+# Bezoekersfoto's staan in de volgorde waarin ze binnenkwamen. Een regel
+# "Eerste foto: 852228-3" in de Notitie zet de foto met die code (het stuk
+# achteraan de bestandsnaam in Drive) vooraan; cafepaginas.py doet de rest.
+EERSTE_FOTO = re.compile(r'(?<![\w-])eerste foto\s*:\s*([0-9a-f]{6}(?:-\d+)?)\b', re.I)
+
+
+def eerste_foto(r):
+    m = EERSTE_FOTO.search(r.get('Notitie') or '')
+    return m.group(1).lower() if m else ''
+
+
 # ---- zaken.json --------------------------------------------------------------
 data = []
 for number, r in enumerate(rows, 2):
@@ -344,7 +356,8 @@ for number, r in enumerate(rows, 2):
          'fb': sociaal(r.get('Facebook'), 'www.facebook.com'),
          'ig': sociaal(r.get('Instagram'), 'www.instagram.com'),
          'w': website(r.get('Website')),
-         'op': opent(r, number)}
+         'op': opent(r, number),
+         'fe': eerste_foto(r)}
     for kol, sleutel in (('Latitude', 'lat'), ('Longitude', 'lon')):
         v = (r.get(kol) or '').strip()
         if v:
