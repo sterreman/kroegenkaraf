@@ -756,6 +756,130 @@
           }
         }
       }
+    },
+    {
+      "url": "/filmtoog-stamcafes",
+      "titel": "Aan de filmtoog: het stamcafé als personage",
+      "cafes": {
+        "KK02298": {
+          "anker": "vlissinghe",
+          "label": "Halte 1: de stamkroeg van Van In uit Aspe",
+          "beeld": {
+            "bestand": "/assets/verhalen/filmtoog1/stoof-720.webp",
+            "bron": "Foto: Marc Ryckaert, CC BY 3.0",
+            "links": [
+              {
+                "tekst": "Marc Ryckaert",
+                "url": "https://commons.wikimedia.org/wiki/File:Brugge_Vlissinghe_R07.jpg"
+              },
+              {
+                "tekst": "CC BY 3.0",
+                "url": "https://creativecommons.org/licenses/by/3.0/deed.nl"
+              }
+            ]
+          }
+        },
+        "KK01808": {
+          "anker": "kluis",
+          "label": "Halte 2: het stamcafé van Witse"
+        },
+        "KK02872": {
+          "anker": "france",
+          "label": "Halte 3: het café uit Bevergem"
+        },
+        "KK02873": {
+          "anker": "valk",
+          "label": "Halte 4: het café uit De Ronde",
+          "beeld": {
+            "bestand": "/assets/verhalen/filmtoog1/valk-720.webp",
+            "bron": "Foto: Spotter2, CC BY-SA 4.0",
+            "links": [
+              {
+                "tekst": "Spotter2",
+                "url": "https://commons.wikimedia.org/wiki/File:Dorp_Rozebeke_-_Zwalm_%282%29.jpg"
+              },
+              {
+                "tekst": "CC BY-SA 4.0",
+                "url": "https://creativecommons.org/licenses/by-sa/4.0/deed.nl"
+              }
+            ]
+          }
+        },
+        "KK02862": {
+          "anker": "canard",
+          "label": "Halte 5: Sinte-Vadde uit Stille Waters"
+        },
+        "KK01710": {
+          "anker": "posthotel",
+          "label": "Halte 6: decor van Daens",
+          "beeld": {
+            "bestand": "/assets/verhalen/filmtoog1/posthotel-720.webp",
+            "bron": "Foto: Vlaamse Gemeenschap, Beeldbank Onroerend Erfgoed, CC BY 4.0",
+            "links": [
+              {
+                "tekst": "Vlaamse Gemeenschap, Beeldbank Onroerend Erfgoed",
+                "url": "https://id.erfgoed.net/afbeeldingen/24017"
+              },
+              {
+                "tekst": "CC BY 4.0",
+                "url": "https://creativecommons.org/licenses/by/4.0/deed.nl"
+              }
+            ]
+          }
+        },
+        "KK00721": {
+          "anker": "brussel",
+          "label": "Halte 7: Parijs in The Danish Girl",
+          "beeld": {
+            "bestand": "/assets/verhalen/filmtoog1/mortsubite-720.webp",
+            "bron": "Foto: Michel wal, CC BY-SA 3.0",
+            "links": [
+              {
+                "tekst": "Michel wal",
+                "url": "https://commons.wikimedia.org/wiki/File:Bruxelles_rue_Montagne-aux-Herbes-Potag%C3%A8res_7_901.jpg"
+              },
+              {
+                "tekst": "CC BY-SA 3.0",
+                "url": "https://creativecommons.org/licenses/by-sa/3.0/deed.nl"
+              }
+            ]
+          }
+        },
+        "KK00754": {
+          "anker": "brussel",
+          "label": "Halte 7: decor van L'Écume des jours",
+          "beeld": {
+            "bestand": "/assets/verhalen/filmtoog1/verschueren-720.webp",
+            "bron": "Foto: Karmakolle, CC BY-SA 4.0",
+            "links": [
+              {
+                "tekst": "Karmakolle",
+                "url": "https://commons.wikimedia.org/wiki/File:Brasserie_Verschueren_SG.jpg"
+              },
+              {
+                "tekst": "CC BY-SA 4.0",
+                "url": "https://creativecommons.org/licenses/by-sa/4.0/deed.nl"
+              }
+            ]
+          }
+        },
+        "KK03798": {
+          "anker": "zwarthuis",
+          "label": "Halte 8: 't Zwart Huis uit In Bruges"
+        },
+        "KK00190": {
+          "anker": "canard",
+          "label": "Halte 5: ook te zien in Stille Waters"
+        },
+        "KK01841": {
+          "anker": "onderweg",
+          "label": "Voor onderweg: Witse in Gaasbeek"
+        },
+        "KK00053": {
+          "anker": "onderweg",
+          "label": "Voor onderweg: decor van Zot van A."
+        }
+      }
     }
   ]
 }

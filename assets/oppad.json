@@ -326,6 +326,48 @@
           "licentieurl": "https://creativecommons.org/licenses/by-sa/4.0/deed.nl"
         }
       }
+    },
+    {
+      "id": "filmtoog-stamcafes",
+      "thema": "film",
+      "reeks": "filmtoog",
+      "datum": "2027-01-01",
+      "url": "/filmtoog-stamcafes",
+      "rubriek": "Caféverhalen",
+      "titel": "Aan de filmtoog: het stamcafé als personage",
+      "omschrijving": "Van In, Witse, Freddy De Vadder: tv-helden hebben een vast café. Wij vonden acht haltes waar het café gewoon zichzelf speelde.",
+      "feiten": [
+        "8 haltes",
+        "Met kaart",
+        "Vlaanderen en Brussel"
+      ],
+      "beeld": {
+        "bestanden": [
+          {
+            "w": 480,
+            "avif": "/assets/verhalen/filmtoog1/held-480.avif",
+            "webp": "/assets/verhalen/filmtoog1/held-480.webp"
+          },
+          {
+            "w": 800,
+            "avif": "/assets/verhalen/filmtoog1/held-800.avif",
+            "webp": "/assets/verhalen/filmtoog1/held-800.webp"
+          },
+          {
+            "w": 1200,
+            "avif": "/assets/verhalen/filmtoog1/held-1200.avif",
+            "webp": "/assets/verhalen/filmtoog1/held-1200.webp"
+          }
+        ],
+        "breed": 800,
+        "hoog": 450,
+        "alt": "De gelagzaal van Café Vlissinghe met een houten toog, krukken, oude schilderijen en grote petroleumlampen",
+        "bron": {
+          "maker": "Marc Ryckaert",
+          "licentie": "CC BY 3.0",
+          "licentieurl": "https://creativecommons.org/licenses/by/3.0/deed.nl"
+        }
+      }
     }
   ]
 }
