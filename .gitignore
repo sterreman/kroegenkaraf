@@ -1,2 +1,4 @@
 __pycache__/
 .publication/
+mapillary-*.html
+mapillary-*.json
