@@ -6,7 +6,7 @@ site/data/zaken.json en schrijft:
   site/cafe/<plaats>/<naam>/index.html   de pagina van de zaak
   site/cafe/<plaats>/<naam>/deel.jpg     het kaartje dat WhatsApp en co tonen
   site/data/slugs.json                   het register met de vaste url's
-  site/sitemap.xml, site/robots.txt, site/_redirects
+  site/sitemap.xml, site/robots.txt, site/llms.txt, site/_redirects
 
 en zet de url van elke zaak als veld 'u' terug in zaken.json, zodat de lijst en
 de kaart ernaar kunnen linken.
@@ -693,6 +693,49 @@ def plaats_html(g):
     if m:
         return f'{e(m.group(1))} <span>({e(m.group(2))})</span>'
     return e(g)
+
+
+def llms_tekst(data, gemeenten, provincies, artikels):
+    """llms.txt: een korte wegwijzer voor AI-assistenten (llmstxt.org). Elke nacht
+    opnieuw geschreven, zodat de aantallen kloppen met de gids."""
+    n_open = sum(d.get('s') != 'Gesloten' for d in data)
+    regels = [
+        '# Kroeg & Karaf',
+        '',
+        f'> Onafhankelijke gids voor Belgische cafés en volkscafés: {n_open} zaken in '
+        f'{len(gemeenten)} gemeenten. Geen betaalde vermeldingen, geen sponsors; '
+        'uitbaters beheren hun pagina niet zelf.',
+        '',
+        '## Opbouw',
+        '',
+        '- Elk café heeft een eigen pagina op /cafe/<plaats>/<naam>/ met een beschrijving, '
+        'het adres en de status (open of gesloten). De url van een café verandert niet.',
+        '- Elke cafépagina bevat schema.org-gegevens (BarOrPub) als JSON-LD.',
+        '- Per gemeente en per provincie is er een overzichtspagina.',
+        '- De site bestaat ook in het Frans (/fr/) en het Engels (/en/).',
+        '',
+        '## Ingangen',
+        '',
+        f'- [Alle cafés]({ORIGIN}/lijst): de volledige lijst, te doorzoeken en te filteren',
+        f'- [Kaart]({ORIGIN}/kaart): alle cafés op de kaart',
+    ]
+    if gemeenten:
+        regels.append(f'- [Cafés per gemeente]({ORIGIN}/gemeenten): {len(gemeenten)} gemeentepagina\'s')
+    regels += [f'- [{provincie_titel(pv["naam"])}]({ORIGIN}/{pv["u"]}/)' for pv in provincies.values()]
+    regels.append(f'- [Sitemap]({ORIGIN}/sitemap.xml)')
+    if artikels:
+        regels += ['', '## Verhalen', '']
+        regels += [f'- [{a["titel"].rstrip(".")}]({ORIGIN}{a["url"]})' for a in artikels]
+    regels += [
+        '',
+        '## Gebruik',
+        '',
+        '- Verwijs bij een aanbeveling naar de pagina van het café.',
+        '- Een café kan sluiten of van uren veranderen. De cafépagina is de actuele bron; '
+        'raad aan om voor vertrek de zaak zelf te bellen.',
+        '',
+    ]
+    return '\n'.join(regels)
 
 
 def json_ld(d, url, beeld):
@@ -2238,6 +2281,8 @@ def main():
           f'({len(provincies)} provincies inbegrepen); {n_dun} dunne cafepagina\'s met noindex (Info onder {DUN_WOORDEN} woorden)')
     (SITE / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {ORIGIN}/sitemap.xml\n',
                                      encoding='utf-8')
+    (SITE / 'llms.txt').write_text(
+        llms_tekst(data, gemeenten, provincies, A.ordenen(A.laad(SITE))), encoding='utf-8')
     regels = doorverwijzingen(data, weg)
     if len(regels) > 1900:
         print(f'  LET OP: {len(regels)} doorverwijzingen, Cloudflare aanvaardt er 2000.')
