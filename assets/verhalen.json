@@ -828,7 +828,7 @@
           }
         },
         "KK00721": {
-          "anker": "brussel",
+          "anker": "mortsubite",
           "label": "Halte 7: Parijs in The Danish Girl",
           "beeld": {
             "bestand": "/assets/verhalen/filmtoog1/mortsubite-720.webp",
@@ -846,8 +846,8 @@
           }
         },
         "KK00754": {
-          "anker": "brussel",
-          "label": "Halte 7: decor van L'Écume des jours",
+          "anker": "verschueren",
+          "label": "Halte 8: decor van L'Écume des jours",
           "beeld": {
             "bestand": "/assets/verhalen/filmtoog1/verschueren-720.webp",
             "bron": "Foto: Karmakolle, CC BY-SA 4.0",
@@ -865,11 +865,11 @@
         },
         "KK03798": {
           "anker": "zwarthuis",
-          "label": "Halte 8: 't Zwart Huis uit In Bruges"
+          "label": "Halte 9: 't Zwart Huis uit In Bruges"
         },
         "KK00190": {
-          "anker": "canard",
-          "label": "Halte 5: ook te zien in Stille Waters"
+          "anker": "onderweg",
+          "label": "Voor onderweg: ook te zien in Stille Waters"
         },
         "KK01841": {
           "anker": "onderweg",
