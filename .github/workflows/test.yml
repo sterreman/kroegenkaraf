@@ -1,0 +1,29 @@
+name: Tests
+# Draait bij elke pull request en bij elke wijziging op main, zodat een fout in de
+# bouwscripts zichtbaar is voor de nachtelijke publicatie ze tegenkomt. Heeft de csv
+# en de foto's van Drive niet nodig en publiceert niets.
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install -r requirements.txt
+      - name: Scripts zijn geldige Python
+        run: python -m compileall -q scripts
+      - name: Op pad gelijk in Python en JavaScript
+        run: python scripts/test_oppad.py
+      - name: Unittests
+        run: python -m unittest discover -s scripts -p 'test_*.py' -v

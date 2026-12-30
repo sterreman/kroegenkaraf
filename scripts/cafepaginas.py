@@ -6,7 +6,7 @@ site/data/zaken.json en schrijft:
   site/cafe/<plaats>/<naam>/index.html   de pagina van de zaak
   site/cafe/<plaats>/<naam>/deel.jpg     het kaartje dat WhatsApp en co tonen
   site/data/slugs.json                   het register met de vaste url's
-  site/sitemap.xml, site/robots.txt, site/llms.txt, site/_redirects
+  site/sitemap.xml, site/robots.txt, site/llms.txt, site/feed.xml, site/_redirects
 
 en zet de url van elke zaak als veld 'u' terug in zaken.json, zodat de lijst en
 de kaart ernaar kunnen linken.
@@ -33,6 +33,7 @@ hernoemde zaken stilletjes een nieuwe url krijgen en oude links breken. Pas bij
 een 404 (het register bestaat nog niet) begint het register van nul.
 """
 import datetime
+import email.utils
 import heapq
 import html
 import json
@@ -695,6 +696,40 @@ def plaats_html(g):
     return e(g)
 
 
+def feed_tekst(artikels):
+    """feed.xml: de verhalen van Op pad als RSS 2.0, het recentste eerst. `artikels`
+    komt geordend binnen (A.ordenen); een artikel zonder datum staat er niet in."""
+    def rfc822(dag):
+        d = datetime.datetime.strptime(dag, '%Y-%m-%d').replace(tzinfo=datetime.timezone.utc)
+        return email.utils.format_datetime(d)
+    items = [a for a in artikels if iso_dag(a.get('datum'))]
+    regels = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+        '<channel>',
+        '<title>Kroeg &amp; Karaf · Op pad</title>',
+        f'<link>{e(ORIGIN)}/oppad</link>',
+        '<description>Verhalen en uitstappen langs Belgische cafés.</description>',
+        '<language>nl-BE</language>',
+        f'<atom:link href="{e(ORIGIN)}/feed.xml" rel="self" type="application/rss+xml"/>',
+    ]
+    if items:
+        regels.append(f'<lastBuildDate>{rfc822(max(iso_dag(a["datum"]) for a in items))}</lastBuildDate>')
+    for a in items:
+        url = ORIGIN + a['url']
+        regels.append(
+            '<item>'
+            f'<title>{e(a["titel"].rstrip("."))}</title>'
+            f'<link>{e(url)}</link>'
+            f'<guid isPermaLink="true">{e(url)}</guid>'
+            f'<pubDate>{rfc822(iso_dag(a["datum"]))}</pubDate>'
+            + (f'<category>{e(a["rubriek"])}</category>' if a.get('rubriek') else '')
+            + (f'<description>{e(a["omschrijving"])}</description>' if a.get('omschrijving') else '')
+            + '</item>')
+    regels += ['</channel>', '</rss>', '']
+    return '\n'.join(regels)
+
+
 def llms_tekst(data, gemeenten, provincies, artikels):
     """llms.txt: een korte wegwijzer voor AI-assistenten (llmstxt.org). Elke nacht
     opnieuw geschreven, zodat de aantallen kloppen met de gids."""
@@ -723,6 +758,8 @@ def llms_tekst(data, gemeenten, provincies, artikels):
         regels.append(f'- [Cafés per gemeente]({ORIGIN}/gemeenten): {len(gemeenten)} gemeentepagina\'s')
     regels += [f'- [{provincie_titel(pv["naam"])}]({ORIGIN}/{pv["u"]}/)' for pv in provincies.values()]
     regels.append(f'- [Sitemap]({ORIGIN}/sitemap.xml)')
+    if artikels:
+        regels.append(f'- [Feed van de verhalen]({ORIGIN}/feed.xml): RSS')
     if artikels:
         regels += ['', '## Verhalen', '']
         regels += [f'- [{a["titel"].rstrip(".")}]({ORIGIN}{a["url"]})' for a in artikels]
@@ -2281,8 +2318,9 @@ def main():
           f'({len(provincies)} provincies inbegrepen); {n_dun} dunne cafepagina\'s met noindex (Info onder {DUN_WOORDEN} woorden)')
     (SITE / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {ORIGIN}/sitemap.xml\n',
                                      encoding='utf-8')
-    (SITE / 'llms.txt').write_text(
-        llms_tekst(data, gemeenten, provincies, A.ordenen(A.laad(SITE))), encoding='utf-8')
+    artikels = A.ordenen(A.laad(SITE))
+    (SITE / 'llms.txt').write_text(llms_tekst(data, gemeenten, provincies, artikels), encoding='utf-8')
+    (SITE / 'feed.xml').write_text(feed_tekst(artikels), encoding='utf-8')
     regels = doorverwijzingen(data, weg)
     if len(regels) > 1900:
         print(f'  LET OP: {len(regels)} doorverwijzingen, Cloudflare aanvaardt er 2000.')
