@@ -485,3 +485,16 @@ h2::before{content:"";width:34px;height:5px;background:var(--roest)}
 .merklink svg{width:22px;height:22px}
 .socials{padding-top:4px}
 .socials .links{margin-top:0;align-items:center}
+
+/* Mijn cafés (assets/mijnknoppen.js): alleen zichtbaar voor wie aangemeld is op /mijn */
+.mijnknoppen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px;padding-top:14px;
+ border-top:1px solid var(--lijn-m)}
+.mijnknoppen button{min-height:48px;padding:6px 10px;border:2px solid var(--creme2);background:none;color:var(--creme);
+ cursor:pointer;font-family:var(--kop);font-stretch:85%;font-weight:700;font-size:16px;line-height:1.15}
+.mijnknoppen button:hover{border-color:var(--roest-licht)}
+.mijnknoppen button[aria-pressed="true"]{background:var(--creme);border-color:var(--creme);color:var(--marine)}
+.mijnknoppen button[aria-pressed="true"]::before{content:"\2713\00a0"}
+.mijnknoppen button:disabled{opacity:.6}
+.mijnknoppen p{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:4px 16px;margin:0;font-family:var(--kop);font-size:15px}
+.mijnknoppen a{padding:8px 0;text-underline-offset:5px}
+.mijnknoppen [role=status]{padding:8px 0;color:var(--roest-licht)}

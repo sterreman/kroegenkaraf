@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#132738">
+<title>Mijn cafés | Kroeg &amp; Karaf</title>
+<!-- Proefversie voor de redactie: niet in zoekmachines, het menu of de sitemap. Zie worker/mijn.js. -->
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/assets/site.webmanifest">
+<script src="/assets/sw-registreer.js" defer></script>
+<meta name="apple-mobile-web-app-title" content="Kroeg &amp; Karaf">
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<link rel="stylesheet" href="/assets/cafe.css?v=snel-20261221">
+<link rel="stylesheet" href="/assets/vendor/leaflet.css">
+<link rel="stylesheet" href="/assets/mijn.css?v=20270101">
+<script src="/assets/vendor/leaflet.js" defer></script>
+<script src="/assets/mijn.js?v=20270101" defer></script>
+</head>
+<body class="cafepagina tekstpagina">
+<a class="naarinhoud" href="#inhoud">Naar de inhoud</a>
+<header class="balk">
+ <div class="wrap">
+  <a class="merk" href="/"><img src="/assets/logo-klein.png" alt="Kroeg &amp; Karaf, naar de startpagina" width="275" height="208"></a>
+  <p class="merkzin">Voor schoon volk en dorstige zielen</p>
+  <nav class="hoofdnav" aria-label="Kroeg &amp; Karaf"><a href="/oppad">Op pad</a><a href="/lijst">Alle cafés</a><a href="/kaart">Kaart</a><a href="/gemeenten">Gemeenten</a><a href="/afspreken">Afspreken</a></nav>
+ </div>
+</header>
+
+<main id="inhoud">
+ <div class="kop">
+  <div class="wrap">
+   <h1>Mijn cafés</h1>
+   <p class="ondertitel" id="telling">Waar je al was en waar je nog naartoe wil.</p>
+  </div>
+ </div>
+
+ <div class="wrap mijn">
+  <p class="mijnstatus" id="status" role="status">Even laden…</p>
+
+  <section id="aanmelden" hidden>
+   <p>Dit is een proefversie voor de redactie. De code om aan te melden gaat naar het adres van de redactie.</p>
+   <button type="button" class="meldknop" id="stuurcode">Mail mij een code</button>
+   <form id="codeform" class="codeform">
+    <label for="code">Code uit de mail</label>
+    <div class="coderij"><input id="code" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="20" required>
+    <button type="submit" class="meldknop">Aanmelden</button></div>
+   </form>
+  </section>
+
+  <div id="binnen" hidden>
+   <section aria-labelledby="zoekkop">
+    <h2 id="zoekkop">Café toevoegen</h2>
+    <label for="zoek" class="sr">Zoek op naam of gemeente</label>
+    <input id="zoek" type="search" placeholder="Naam of gemeente" autocomplete="off">
+    <ul class="mijnlijst" id="treffers"></ul>
+   </section>
+   <div id="mijnkaart" role="region" aria-label="Kaart met je cafés"></div>
+   <p class="legende"><span class="wil">Wil ik naartoe</span><span class="geweest">Geweest</span></p>
+   <section aria-labelledby="wilkop"><h2 id="wilkop">Hier wil ik naartoe</h2><div id="wil"></div></section>
+   <section aria-labelledby="geweestkop"><h2 id="geweestkop">Hier ben ik geweest</h2><div id="geweest"></div></section>
+   <p class="mijnvoet"><button type="button" id="download">Download mijn lijst</button><button type="button" id="afmelden">Afmelden</button></p>
+  </div>
+ </div>
+</main>
+
+<footer class="voet">
+ <div class="wrap">
+  <nav aria-label="Onderaan"><a href="/">Start</a><a href="/oppad">Op pad</a><a href="/lijst">Alle cafés</a><a href="/kaart">Kaart</a><a href="/afspreken">Afspreken</a><a href="/gemeenten">Gemeenten</a><a href="/voor-cafes">Voor cafés</a><a href="/over">Over</a><a href="/privacy">Privacy</a></nav>
+  <p>Kroeg &amp; Karaf, de gids voor schoon volk en dorstige zielen</p>
+ </div>
+</footer>
+</body>
+</html>

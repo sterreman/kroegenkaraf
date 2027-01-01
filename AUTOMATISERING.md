@@ -223,3 +223,12 @@ Een nieuwe zin in `lijst.html`, `kaart.html` of in `T('...')` in een script: zet
 `talen/vertalingen.json` onder `fr.tekst` en `en.tekst`. Ontbreekt ze, dan blijft ze
 Nederlands en meldt `talen.log` welke zin het is; de publicatie gaat gewoon door.
 Een plaatsnaam komt alleen in `plaatsen` als de andere taal echt een eigen naam gebruikt.
+
+## Mijn cafés (proefversie)
+
+`/mijn` bewaart welke cafés je bezocht en waar je nog naartoe wil. Voorlopig alleen voor de
+redactie: de aanmeldcode gaat altijd naar `MELDING_AAN`. Er is niets in te stellen; de opslag is
+het Durable Object `Lijst` (`worker/mijn.js`), dat Cloudflare bij de eerste deploy aanmaakt.
+De knoppen op de cafépagina's (`assets/mijnknoppen.js`) verschijnen alleen als je aangemeld bent.
+Openzetten voor bezoekers vraagt een eigen `Lijst` per gebruiker, een mailadres per
+aanmelding, een wisknop en een aangepaste privacytekst.
