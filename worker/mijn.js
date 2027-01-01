@@ -8,6 +8,7 @@
    POST /api/mijn/bevestig    {code} -> zet de cookies
    GET  /api/mijn             de lijst
    POST /api/mijn/zet         {id, lijst: 'geweest'|'wil', aan, n, g, u}
+   POST /api/mijn/notitie     {id, notitie, n, g, u} (een lege notitie wist ze)
    POST /api/mijn/afmelden    wist de sessie en de cookies
 
    Opslag: het Durable Object Lijst, één exemplaar per gebruiker (nu alleen "redactie").
@@ -17,11 +18,14 @@
    de pagina weet dat ze de knoppen mag tonen). De server zet ze, en niet javascript:
    Safari wist wat javascript bewaart na een week zonder bezoek. */
 
+import { brusselsDag } from './vraag.js';
+
 const GEBRUIKER = 'redactie';
 const CODE_MINUTEN = 15;
 const CODES_PER_DAG = 10;
 const SESSIE_DAGEN = 400;             // het maximum dat browsers toestaan; schuift op bij elk bezoek
 const MAX_ZAKEN = 10000;
+const MAX_NOTITIE = 2000;
 const ALFABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // 32 tekens, zonder I, O, 0 en 1
 const ID = /^KK\d{5}$/;
 const SLUG = /^cafe\/[a-z0-9-]+\/[a-z0-9-]+$/;
@@ -99,6 +103,14 @@ export async function mijn(request, env, { binnenLimiet, stuurMail }) {
     if (sessie) await vraag('afmelden', { sessie: await hash(sessie) });
     return json({ ok: true }, 200, koekjes('', 0));
   }
+  if (pad === '/api/mijn/notitie') {
+    if (!sessie) return json({ ok: false, tekst: 'Niet aangemeld.' }, 401);
+    if (!ID.test(d.id) || typeof d.notitie !== 'string') return json({ ok: false, tekst: 'Dat kwam niet goed door.' }, 400);
+    const notitie = d.notitie.replace(/\r\n?/g, '\n').trim();
+    if (notitie.length > MAX_NOTITIE) return json({ ok: false, tekst: `Een notitie mag hoogstens ${MAX_NOTITIE} tekens lang zijn.` }, 400);
+    const r = await vraag('notitie', { sessie: await hash(sessie), id: d.id, notitie });
+    return r.ok ? json(r) : json({ ok: false, tekst: r.tekst || 'Niet aangemeld.' }, r.tekst ? 400 : 401);
+  }
   if (pad === '/api/mijn/zet') {
     if (!sessie) return json({ ok: false, tekst: 'Niet aangemeld.' }, 401);
     const kort = x => String(x || '').replace(/\s+/g, ' ').trim().slice(0, 120);
@@ -113,7 +125,7 @@ export async function mijn(request, env, { binnenLimiet, stuurMail }) {
 }
 
 /* Sleutels: c:<hash> een code (waarde: vervaltijd), s:<hash> een sessie (waarde: laatst
-   gezien), z:<ID> een zaak {geweest?, wil?, n, g, u} met de dag waarop je ze aanduidde.
+   gezien), z:<ID> een zaak {geweest?, wil?, notitie?, n, g, u} met de dag waarop je ze aanduidde.
    Naam en gemeente gaan mee, zodat een zaak die uit de gids verdwijnt leesbaar blijft. */
 export class Lijst {
   constructor(state) { this.st = state.storage; }
@@ -122,7 +134,7 @@ export class Lijst {
     const wat = new URL(request.url).pathname.slice(1);
     const d = await request.json();
     const nu = Date.now();
-    const vandaag = new Date(nu).toISOString().slice(0, 10);
+    const vandaag = brusselsDag(nu);
 
     if (wat === 'code') {
       for (const [k, tot] of await this.st.list({ prefix: 'c:' })) if (tot < nu) await this.st.delete(k);
@@ -161,8 +173,17 @@ export class Lijst {
       if (d.aan) z[d.lijst] = z[d.lijst] || vandaag; else delete z[d.lijst];
       // Geweest: dan hoeft het niet meer op het verlanglijstje.
       if (d.aan && d.lijst === 'geweest') delete z.wil;
-      if (z.geweest || z.wil) await this.st.put(k, z); else await this.st.delete(k);
-      return Response.json({ ok: true, zaak: { geweest: z.geweest || null, wil: z.wil || null } });
+      // Een notitie blijft bewaard als je beide knoppen uitzet: zo gaat ze niet per ongeluk verloren.
+      if (z.geweest || z.wil || z.notitie) await this.st.put(k, z); else await this.st.delete(k);
+      return Response.json({ ok: true, zaak: { geweest: z.geweest || null, wil: z.wil || null, notitie: z.notitie || '' } });
+    }
+    if (wat === 'notitie') {
+      const k = 'z:' + d.id;
+      const z = await this.st.get(k);
+      if (!z || !(z.geweest || z.wil)) return Response.json({ ok: false, tekst: 'Duid het café eerst aan.' });
+      if (d.notitie) z.notitie = d.notitie; else delete z.notitie;
+      await this.st.put(k, z);
+      return Response.json({ ok: true, notitie: d.notitie });
     }
     return Response.json({ ok: false });
   }
