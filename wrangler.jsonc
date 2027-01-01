@@ -22,9 +22,13 @@
   // De assistent: een harde daglimiet, bijgehouden in een Durable Object (worker/vraag.js).
   // Cloudflare maakt het zelf aan bij de eerste deploy; niets in te stellen.
   "durable_objects": {
-    "bindings": [{ "name": "TELLER", "class_name": "Teller" }]
+    "bindings": [{ "name": "TELLER", "class_name": "Teller" }, { "name": "LIJST", "class_name": "Lijst" }]
   },
-  "migrations": [{ "tag": "assistent-v1", "new_sqlite_classes": ["Teller"] }],
+  // Lijst bewaart Mijn cafés (worker/mijn.js).
+  "migrations": [
+    { "tag": "assistent-v1", "new_sqlite_classes": ["Teller"] },
+    { "tag": "mijn-v1", "new_sqlite_classes": ["Lijst"] }
+  ],
   // Elke ochtend om 6.00 UTC (7.00 of 8.00 in België): het overzicht van de vragen aan de
   // assistent van gisteren per mail naar MELDING_AAN (scheduled in worker/melding.js).
   "triggers": { "crons": ["0 6 * * *"] },

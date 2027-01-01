@@ -41,9 +41,11 @@
 import { EmailMessage } from 'cloudflare:email';
 import { vraag, dagoverzicht, vraagPagina } from './vraag.js';
 import { schoneFoto } from './fotoschoon.js';
+import { mijn } from './mijn.js';
 
-// De teller van de assistent (Durable Object) moet uit het hoofdbestand komen.
+// De Durable Objects moeten uit het hoofdbestand komen.
 export { Teller } from './vraag.js';
+export { Lijst } from './mijn.js';
 
 const VAN = 'meldingen@kroegenkaraf.be';
 const CONTACT = 'info@kroegenkaraf.be';
@@ -71,6 +73,10 @@ export default {
     if (url.pathname === '/api/vraag') return vraag(request, env);
     // Een gedeeld antwoord: de pagina krijgt de vraag in titel en linkvoorvertoning.
     if (url.pathname === '/vraag' && url.searchParams.has('d')) return vraagPagina(request, env);
+    // Mijn cafés: zie worker/mijn.js (eigen aanmelding).
+    if (url.pathname === '/api/mijn' || url.pathname.startsWith('/api/mijn/')) {
+      return mijn(request, env, { binnenLimiet, stuurMail });
+    }
     if (url.pathname === '/api/melding' || url.pathname === '/api/foto') {
       if (request.method !== 'POST') return antwoord(request, 405, 'Alleen versturen via het formulier.');
       if (!(await binnenLimiet(request, env))) {
@@ -92,6 +98,9 @@ export default {
     })().catch(err => console.error('dagoverzicht mislukt', String(err).slice(0, 300))));
   },
 };
+
+const stuurMail = (env, onderwerp, tekst) => env.MELDER.send(new EmailMessage(VAN, env.MELDING_AAN,
+  mime({ van: VAN, aan: env.MELDING_AAN, onderwerp, tekst })));
 
 /* Per bezoeker (IP-adres) en voor iedereen samen een vast aantal per minuut.
    Ontbreken de bindings (lokaal testen), dan geldt geen limiet. */
