@@ -7,6 +7,8 @@
   const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’‘`´]/g, '')
     .replace(/[^a-z0-9]+/g, ' ').trim();
   const zeg = t => { $('status').textContent = t || ''; };
+  const datum = d => new Date(d + 'T12:00:00').toLocaleDateString('nl-BE', {day: 'numeric', month: 'long', year: 'numeric'});
+  const open = {};   /* notities die je aan het schrijven bent: id -> tekst */
   let mijn = {}, gids = new Map(), kaart = null, laag = null;
 
   async function api(pad, data) {
@@ -18,14 +20,23 @@
   /* Gegevens uit de gids gaan voor; staat een zaak er niet meer in, dan wat we bewaarden. */
   const zaak = id => gids.get(id) || {id, n: (mijn[id] || {}).n || id, g: (mijn[id] || {}).g, p: 'Niet meer in de gids'};
 
-  function rij(z) {
+  /* soort is leeg bij de zoekresultaten: daar geen datum en notitie. */
+  function rij(z, soort) {
     const m = mijn[z.id] || {};
     const naam = z.u ? `<a href="/${esc(z.u)}/">${esc(z.n)}</a>` : `<b>${esc(z.n)}</b>`;
     const sub = [z.g, z.s === 'Gesloten' ? 'intussen gesloten' : ''].filter(Boolean).join(' · ');
     const knop = (l, t) => `<button type="button" data-id="${esc(z.id)}" data-lijst="${l}" aria-pressed="${!!m[l]}"`
       + ` aria-label="${t}: ${esc(z.n)}">${t}</button>`;
-    return `<li><span class="wie">${naam}<small>${esc(sub)}</small></span>`
-      + `<span class="knoppen">${knop('geweest', 'Geweest')}${knop('wil', 'Wil ik')}</span></li>`;
+    const bezig = soort && z.id in open;
+    const extra = soort ? `<small>Toegevoegd op ${datum(m[soort])}</small>`
+      + (m.notitie && !bezig ? `<span class="notitie">${esc(m.notitie)}</span>` : '') : '';
+    const schrijf = soort && !bezig ? `<button type="button" data-schrijf="${esc(z.id)}"`
+      + ` aria-label="Notitie bij ${esc(z.n)}">${m.notitie ? 'Notitie aanpassen' : 'Notitie'}</button>` : '';
+    const form = bezig ? `<form data-notitie="${esc(z.id)}"><textarea rows="3" maxlength="2000"`
+      + ` aria-label="Notitie bij ${esc(z.n)}">${esc(open[z.id])}</textarea><span class="knoppen">`
+      + '<button type="submit">Bewaar</button><button type="button" data-annuleer>Annuleer</button></span></form>' : '';
+    return `<li><span class="wie">${naam}<small>${esc(sub)}</small>${extra}</span>`
+      + `<span class="knoppen">${schrijf}${knop('geweest', 'Geweest')}${knop('wil', 'Wil ik')}</span>${form}</li>`;
   }
 
   const op = (a, b) => (a || '').localeCompare(b || '', 'nl', {sensitivity: 'base'});
@@ -37,9 +48,9 @@
     zaken.forEach(z => per.set(z.p, [...(per.get(z.p) || []), z]));
     const inGids = p => [...gids.values()].filter(z => z.p === p && z.s !== 'Gesloten').length;
     $(soort).innerHTML = zaken.length ? [...per].map(([p, zs]) => {
-      const open = zs.filter(z => z.s !== 'Gesloten').length, totaal = inGids(p);
-      const teller = soort === 'geweest' && totaal ? ` (${open} van de ${totaal} open cafés)` : ` (${zs.length})`;
-      return `<h3>${esc(p)}${teller}</h3><ul class="mijnlijst">${zs.map(rij).join('')}</ul>`;
+      const nogOpen = zs.filter(z => z.s !== 'Gesloten').length, totaal = inGids(p);
+      const teller = soort === 'geweest' && totaal ? ` (${nogOpen} van de ${totaal} open cafés)` : ` (${zs.length})`;
+      return `<h3>${esc(p)}${teller}</h3><ul class="mijnlijst">${zs.map(z => rij(z, soort)).join('')}</ul>`;
     }).join('') : '<p>Nog niets aangeduid.</p>';
     return zaken;
   }
@@ -48,7 +59,7 @@
     const w = norm($('zoek').value).split(' ').filter(Boolean);
     const t = w.join('').length < 2 ? [] : [...gids.values()].filter(z => w.every(x => z._k.includes(x)))
       .sort((a, b) => op(a.n, b.n));
-    $('treffers').innerHTML = t.slice(0, 20).map(rij).join('')
+    $('treffers').innerHTML = t.slice(0, 20).map(z => rij(z)).join('')
       + (t.length > 20 ? `<li>Nog ${t.length - 20} andere. Typ iets meer.</li>` : '')
       + (w.join('').length >= 2 && !t.length ? '<li>Niets gevonden.</li>' : '');
   }
@@ -112,12 +123,42 @@
     try {
       const r = await api('/zet', {id, lijst: l, aan: k.getAttribute('aria-pressed') !== 'true', n: z.n, g: z.g, u: z.u});
       if (!r.ok) { zeg(r.tekst); k.disabled = false; return; }
-      if (r.zaak.geweest || r.zaak.wil) mijn[id] = {...mijn[id], n: z.n, g: z.g, ...r.zaak}; else delete mijn[id];
+      if (r.zaak.geweest || r.zaak.wil || r.zaak.notitie) mijn[id] = {...mijn[id], n: z.n, g: z.g, ...r.zaak}; else delete mijn[id];
       zeg('');
       teken(false);
       const terug = document.querySelector(`button[data-id="${id}"][data-lijst="${l}"]`);
       if (terug) terug.focus({preventScroll: true});
     } catch (err) { zeg('Bewaren lukte niet. Probeer opnieuw.'); k.disabled = false; }
+  });
+  /* ---- notities ---- */
+  $('binnen').addEventListener('click', ev => {
+    const s = ev.target.closest('[data-schrijf]'), weg = ev.target.closest('[data-annuleer]');
+    if (!s && !weg) return;
+    const sectie = ev.target.closest('section');
+    const id = s ? s.dataset.schrijf : weg.closest('form').dataset.notitie;
+    if (s) open[id] = (mijn[id] || {}).notitie || ''; else delete open[id];
+    teken(false);
+    const doel = sectie.querySelector(s ? `form[data-notitie="${id}"] textarea` : `[data-schrijf="${id}"]`);
+    if (doel) doel.focus();
+  });
+  $('binnen').addEventListener('input', ev => {
+    const f = ev.target.closest('form[data-notitie]');
+    if (f) open[f.dataset.notitie] = ev.target.value;
+  });
+  $('binnen').addEventListener('submit', async ev => {
+    const f = ev.target.closest('form[data-notitie]');
+    if (!f) return;
+    ev.preventDefault();
+    const id = f.dataset.notitie, knop = f.querySelector('[type=submit]');
+    knop.disabled = true;
+    try {
+      const r = await api('/notitie', {id, notitie: f.querySelector('textarea').value});
+      if (!r.ok) { zeg(r.tekst); knop.disabled = false; return; }
+      mijn[id].notitie = r.notitie;
+      delete open[id];
+      zeg('');
+      teken(false);
+    } catch (err) { zeg('Bewaren lukte niet. Probeer opnieuw.'); knop.disabled = false; }
   });
   $('download').addEventListener('click', () => {
     const a = document.createElement('a');

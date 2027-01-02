@@ -497,4 +497,10 @@ h2::before{content:"";width:34px;height:5px;background:var(--roest)}
 .mijnknoppen button:disabled{opacity:.6}
 .mijnknoppen p{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:4px 16px;margin:0;font-family:var(--kop);font-size:15px}
 .mijnknoppen a{padding:8px 0;text-underline-offset:5px}
+.mijnknoppen form{grid-column:1 / -1}
+.mijnknoppen form[hidden]{display:none}
+.mijnknoppen .mijndatum{margin:2px 0 8px;color:var(--creme2)}
+.mijnknoppen label{display:block;margin-bottom:5px;font-family:var(--kop);font-weight:700;font-size:15px}
+.mijnknoppen textarea{display:block;width:100%;margin-bottom:8px;padding:10px 12px;border:1.5px solid var(--creme2);border-radius:0;
+ background:#fff;color:var(--inkt);font-family:var(--lees);font-size:17px;line-height:1.4;resize:vertical}
 .mijnknoppen [role=status]{padding:8px 0;color:var(--roest-licht)}
